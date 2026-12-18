@@ -108,7 +108,7 @@ Read the profile. IF it does not exist → create it with `sapientaste:profile` 
 One line per screen: what the person opens it for in THIS app, and the question it answers.
 For every flow, call `get_craft states-and-flows` once and write under the flow: its peak screen and its ending (§1),
 step-1 progress > 0 (§2), its break-it states (§5); add §4 (limit reached) for capped actions, §6 (show work vs 0.4 s)
-for waits, §7 (cost known before the tap) for buy / add / pay screens. This guide is UX only (what a flow contains): it
+for waits, §7 (cost known before the tap) for buy / add / pay screens, §31–§35 (trial days with the exact charge date, real price as clear as any free wording and never a trial switch, optional renewal reminder, paywall continues onboarding, plans say who they are for) for paywalls. This guide is UX only (what a flow contains): it
 never decides layout, order, components, placement, sizes or type; those come from the anchors and the screen's own
 components.
 Example: a money app's list = its transactions; an empty state = the main list before the first item, full screen.

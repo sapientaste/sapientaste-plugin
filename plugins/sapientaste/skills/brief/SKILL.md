@@ -67,7 +67,7 @@ fitness experience` (no source, no job).
    apply, tagged `[must-have list]`. The guide is UX only: it says what a flow contains, never layout:
    `States: §1 peak = <screen>, ending = <screen> · §2 step 1 progress > 0 · §5 <break-it states> [· §4 / §6 / §7]`.
    §1 and §5 on every flow; §2 only on flows that show step progress; §4 on the flow where a cap is hit; §6 where a wait happens;
-   §7 where an amount is committed. Never list a layout item (the removed sections 3, 15, 23, 25, 27 do not exist).
+   §7 where an amount is committed; §31–§35 on every flow that ends in a paywall (§31–§33 only when it has a trial or renews). Never list a layout item (the removed sections 3, 15, 23, 25, 27 do not exist).
    Example: `Welcome → goal → level → Home` / `States: §1 peak = Home's first lesson ready, ending = Home ·
    §2 step 1 progress > 0 · §5 offline mid-flow [must-have list]`.
 CHECK: every screen has a job line; every flow reaches the core job in ≤ 3 steps; every flow has its `States:` line
