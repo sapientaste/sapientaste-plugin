@@ -1,0 +1,9 @@
+interface:
+  display_name: "Design"
+  short_description: "A new screen, flow or app, from real apps"
+  default_prompt: "Use $design to design the onboarding for my habit app."
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+  brand_color: "#03BCFF"
+policy:
+  allow_implicit_invocation: true

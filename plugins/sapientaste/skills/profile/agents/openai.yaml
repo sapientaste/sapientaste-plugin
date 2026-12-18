@@ -1,0 +1,9 @@
+interface:
+  display_name: "Profile"
+  short_description: "The project's design settings and dials"
+  default_prompt: "Use $profile to make the app calmer."
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+  brand_color: "#03BCFF"
+policy:
+  allow_implicit_invocation: true

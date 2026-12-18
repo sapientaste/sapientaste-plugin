@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sapientaste": {
+      "type": "http",
+      "url": "https://sapientaste.com/mcp"
+    }
+  }
+}

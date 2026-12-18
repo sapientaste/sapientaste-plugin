@@ -1,0 +1,65 @@
+# Sapientaste plugin
+
+Design taste for AI-built mobile apps, inside your coding agent. Sapientaste stops the "AI look": every screen is
+built from the 10–15 real apps that fit yours (231 real iOS apps, 6,555 screens), checked with numbers before you see
+it (contrast in light and dark, spacing, tap size, large text), and its interactions use timings measured from 1,203
+real ones.
+
+This repo is the plugin: the skills, the automatic checks and the scripts. The design data it reads lives on
+sapientaste.com behind sign-in, so you need a Sapientaste plan: [sapientaste.com](https://sapientaste.com).
+
+## Set up
+
+**Claude Code**
+```
+claude plugin marketplace add sapientaste/sapientaste-plugin
+claude plugin install sapientaste@sapientaste
+```
+Then in Claude Code type `/mcp`, pick sapientaste and sign in with your email. No key, no password.
+To get new versions by themselves: `/plugin` → Marketplaces → sapientaste → turn on auto-update (it is off by
+default for plugins outside Anthropic's own store).
+
+**Codex**
+```
+codex plugin marketplace add sapientaste/sapientaste-plugin
+codex plugin add sapientaste@sapientaste
+codex mcp add sapientaste --url https://sapientaste.com/mcp
+```
+Your browser opens to sign in. Then quit Codex and open it again so it loads Sapientaste. In the terminal, Codex asks once to trust Sapientaste's 3 hooks: choose **Trust all**. They
+run the brief and the checks for you (session start, each design request, after each edit).
+
+Have other design skills in Codex? Run this once, so Codex starts with Sapientaste (it adds one line, nothing is replaced):
+```
+printf '\n%s\n' 'For any app screen, flow, animation or colour work, start with the sapientaste:brief skill and follow Sapientaste. Use another design skill only if I name it.' >> ~/.codex/AGENTS.md
+```
+
+**Grok Build (the new name of Cursor) and any other agent**: add the MCP server `https://sapientaste.com/mcp` (HTTP) and sign in when asked. These get the design
+data; the commands and automatic checks come with Claude Code and Codex.
+
+## What you get
+
+| Command | Use it for |
+|---|---|
+| `/sapientaste:brief` | Runs by itself first: turns your sentence (and 1–3 reference images) into a saved brief |
+| `/sapientaste:design` | A new screen, flow or app from one sentence |
+| `/sapientaste:deslop` | Improve an existing screen, with a before → after table |
+| `/sapientaste:animate` | Animation and interaction that feels native |
+| `/sapientaste:color` | Palette, accent, button colour, gradients |
+| `/sapientaste:assets` | Icons, illustrations and images in one style |
+| `/sapientaste:check` | Review a screen before you call it done |
+| `/sapientaste:screen` | Fix what is on screen in the running app |
+| `/sapientaste:stage` · `calm` · `steady` | Group motion, less motion, no layout jumps |
+| `/sapientaste:remember` | Turn your corrections into house rules for the project |
+
+You rarely type them: the skills load by themselves for UI work, and the plugin's hooks make the agent write the
+brief first and check every screen before showing it.
+
+## Update
+Claude Code: `claude plugin marketplace update sapientaste && claude plugin update sapientaste@sapientaste`
+· Codex: `codex plugin marketplace upgrade sapientaste`
+
+## Optional design kit (Mac)
+`sh scripts/setup-kit.sh --install` inside the plugin adds the free tools used for detailed SVG art, colour checks and
+recordings (xcodegen, ffmpeg, resvg, potrace, svgo, a small Python kit).
+
+Questions: contact@sapientaste.com

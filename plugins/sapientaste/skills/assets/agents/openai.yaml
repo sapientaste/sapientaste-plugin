@@ -1,0 +1,9 @@
+interface:
+  display_name: "Assets"
+  short_description: "Illustrations, icons and images in one style"
+  default_prompt: "Use $assets to make the empty-state art."
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+  brand_color: "#03BCFF"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,23 @@
+{
+  "name": "sapientaste",
+  "version": "0.5.92",
+  "description": "Design taste for AI-built mobile apps: /design, /deslop, /animate, /color, /assets, /check, /stage, /calm, /steady, /remember, backed by 231 real iOS apps (6,555 screens) and 1,203 real interactions.",
+  "author": {
+    "name": "Sapientaste",
+    "url": "https://sapientaste.com"
+  },
+  "homepage": "https://sapientaste.com",
+  "keywords": [
+    "design",
+    "ui",
+    "ux",
+    "swiftui",
+    "expo",
+    "mobile",
+    "animation",
+    "taste"
+  ],
+  "license": "LicenseRef-Sapientaste",
+  "repository": "https://github.com/sapientaste/sapientaste-plugin",
+  "logo": "assets/logo.png"
+}

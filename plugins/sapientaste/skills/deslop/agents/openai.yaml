@@ -1,0 +1,9 @@
+interface:
+  display_name: "Deslop"
+  short_description: "Fix a screen that looks AI-made, with proof"
+  default_prompt: "Use $deslop to improve my home screen."
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+  brand_color: "#03BCFF"
+policy:
+  allow_implicit_invocation: true

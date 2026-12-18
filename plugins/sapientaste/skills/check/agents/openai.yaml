@@ -1,0 +1,9 @@
+interface:
+  display_name: "Check"
+  short_description: "Review a screen with numbers before you ship"
+  default_prompt: "Use $check to review my paywall."
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+  brand_color: "#03BCFF"
+policy:
+  allow_implicit_invocation: true

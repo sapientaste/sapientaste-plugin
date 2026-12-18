@@ -1,0 +1,9 @@
+interface:
+  display_name: "Remember"
+  short_description: "Turn your corrections into house rules"
+  default_prompt: "Use $remember to save today's design fixes."
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+  brand_color: "#03BCFF"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,12 @@
+{
+  "name": "sapientaste",
+  "interface": { "displayName": "Sapientaste" },
+  "plugins": [
+    {
+      "name": "sapientaste",
+      "source": { "source": "local", "path": "./plugins/sapientaste" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Design"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sapientaste",
+  "version": "0.5.92",
+  "description": "Design taste for AI-built mobile apps: design, deslop, motion, colour, assets and checks, backed by 231 real iOS apps (6,555 screens) and 1,203 real interactions.",
+  "author": {
+    "name": "Sapientaste",
+    "url": "https://sapientaste.com"
+  },
+  "homepage": "https://sapientaste.com",
+  "keywords": [
+    "design",
+    "ui",
+    "ux",
+    "swiftui",
+    "expo",
+    "mobile",
+    "animation",
+    "taste"
+  ],
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/hooks.json",
+      "interface": {
+        "displayName": "Sapientaste",
+        "shortDescription": "Design taste for AI-built mobile apps",
+        "longDescription": "Stops the AI look. Every screen is built from the 10–15 real apps that fit yours, checked with numbers (contrast, spacing, tap size, large text, dark mode) before you see it, with native motion measured from real interactions.",
+        "developerName": "Sapientaste",
+        "category": "Design",
+        "websiteURL": "https://sapientaste.com",
+        "defaultPrompt": [
+          "Design the onboarding for my habit app with Sapientaste.",
+          "Deslop my home screen with Sapientaste."
+        ],
+        "brandColor": "#03BCFF",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "onboardingSkill": "./skills/setup/SKILL.md"
+    }
+  },
+  "license": "LicenseRef-Sapientaste",
+  "repository": "https://github.com/sapientaste/sapientaste-plugin"
+}

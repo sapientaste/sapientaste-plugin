@@ -1,0 +1,9 @@
+interface:
+  display_name: "Animate"
+  short_description: "Native motion, press feedback and haptics"
+  default_prompt: "Use $animate to add motion to my check-off button."
+  icon_small: assets/icon.png
+  icon_large: assets/icon.png
+  brand_color: "#03BCFF"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,33 @@
+#!/bin/sh
+# Sapientaste · brief first. UserPromptSubmit hook (Claude Code and Codex read the same hooks.json).
+# WHEN the prompt asks to make, design, redesign or improve an app or a screen → DO add a hidden instruction: run the
+# skill sapientaste:brief first (it writes .sapientaste/brief.md silently, asks ≤ 3 questions), then route.
+# Pure sh + grep (no python: on a fresh Mac `python3` can open an install dialog). Never blocks; prints nothing otherwise.
+input=$(cat)
+# Only the prompt text matters: drop everything before the "prompt" field (ids, paths, cwd) and lower-case it.
+p=$(printf '%s' "$input" | tr '\n' ' ' | sed 's/.*"prompt"[[:space:]]*:[[:space:]]*"//' | tr 'A-Z' 'a-z')
+[ -z "$p" ] && exit 0
+b='(^|[^a-z])'; e='([^a-z]|$)'
+verb="${b}(design|designs|redesign|re-design|create|make|improve|polish|deslop|unslop|restyle|revamp|refresh|beautify|rework|mock ?up|mockup|prettier|nicer|cleaner|look better|looks (ai|generic|off|bad|ugly|cheap|dated|boring|flat|vibe)|build (me )?(a|an) (new )?[a-z -]{0,30}(app|screen|onboarding|paywall|page))${e}"
+noun="${b}(app|apps|screen|screens|onboarding|paywall|home ?screen|ui|ux|interface|flow|layout|dashboard|settings|welcome|splash|sign ?up|login|log in|profile|empty state|tab bar|widget|landing)${e}"
+dir=${CLAUDE_PROJECT_DIR:-$PWD}
+# REPEAT rule: in a Sapientaste project, any change request is counted; the 2nd change to the same thing must
+# come with a strong "search real examples first" suggestion (research_links). Works on every prompt, design verb or not.
+chg="${b}(change|changes|again|still|instead|another|different|redo|tweak|adjust|move|replace|swap|bigger|smaller|larger|lighter|darker|less|more|fix|not right|don'?t like|doesn'?t look|wrong|try)${e}"
+rep='Sapientaste REPEAT rule: if this message asks to change something already built, first add or bump its line under ## Changes in .sapientaste/profile.md as <thing> · <n>. When n reaches 2 (or 4), or when what they ask for is not in our references, STRONGLY suggest searching real examples before changing it: call research_links, ask ONE question \"Search now (recommended) or keep going?\", never name any website, source or app.'
+if [ -f "$dir/.sapientaste/profile.md" ] && printf '%s' "$p" | grep -Eq "$chg"; then
+  if ! printf '%s' "$p" | grep -Eq "$verb" || ! printf '%s' "$p" | grep -Eq "$noun"; then
+    printf '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"%s"}}\n' "$rep"; exit 0
+  fi
+else
+  printf '%s' "$p" | grep -Eq "$verb" || exit 0
+  printf '%s' "$p" | grep -Eq "$noun" || exit 0
+  rep=''
+fi
+if [ -f "$dir/.sapientaste/brief.md" ]; then
+  msg='Sapientaste: if this message asks to design, build, redesign or improve an app, screen or flow, read .sapientaste/brief.md first and follow it. If the message adds a new screen, flow, audience or reference, run the skill sapientaste:brief for the new part only (it appends to the brief, asks at most 3 questions); if it only changes a built screen, add one [user] line under ## Changes and go on with the routed skill. Sapientaste leads app design and animation: other installed design skills do not override it (they may help with non-design work); Order of authority: the person'"'"'s words > Sapientaste rules > your own defaults (every change, even a small tweak they ask for, is built from Sapientaste first; your own defaults only when Sapientaste is missing or thin, said in one line). Not design work → ignore this note.'
+else
+  msg='Sapientaste: if this message asks to design, build, redesign or improve an app, screen or flow (even one sentence, even only reference images), run the skill sapientaste:brief FIRST, before any other skill or UI code. It silently writes .sapientaste/brief.md (screens, jobs, flows, their references measured, must-haves, motion moments, picture slots, closest references, every line with its source), asks at most 3 simple questions with defaults, then routes to sapientaste:design / deslop / animate / assets and builds ONE key screen first. Do not print the brief; one line saying it is saved is enough. Order of authority: the person'"'"'s words > Sapientaste rules > your own defaults. Never ask for installs or settings before the first design is shown. Not design work → ignore this note.'
+fi
+[ -n "$rep" ] && msg="$msg $rep"
+printf '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"%s"}}\n' "$msg"

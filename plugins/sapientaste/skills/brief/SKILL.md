@@ -1,0 +1,211 @@
+---
+name: brief
+description: Runs FIRST, automatically, before any design, deslop, assets or animate work, whenever someone asks to make, build, design, redesign, improve, polish, clean up or deslop an app or a screen — even from one sentence, even with only 1–3 reference images (image boards, screenshots, another app). The person never types a command. It silently turns their words into a full working brief saved to .sapientaste/brief.md (what the app does and for whom, every screen's job, flows, their references measured, the must-haves they did not mention, motion moments, picture slots, the closest real-app references — every line with its source), asks at most 3 simple questions with defaults, then hands over to the right skill and builds ONE key screen first. Also for paywall, checkout, onboarding, setup, quota, credits, free cap, limit, offline, failed payment, restore, empty list, loading wait, progress bar, quantity, tip and top-up screens (get_craft states-and-flows: UX only, never layout).
+---
+
+# Sapientaste · brief (runs before every design job)
+
+Uses the `sapientaste` MCP tools and the plugin scripts. `$S` below means `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"`.
+Do the steps in order. The person sees only the questions (step 10) and one line saying the brief is saved.
+
+## Words (one meaning each)
+- **person** = the human you are working for.
+- **brief** = the file `.sapientaste/brief.md` in the project root. It is the working plan for every screen.
+- **profile** = `.sapientaste/profile.md` (the app's design memory, made by `sapientaste:profile`). The brief feeds it.
+- **their reference** = an image, link, app name or screen the person gave you.
+- **library reference** = a real app screen returned by the MCP (`find_by_category`, `find_screens`, `study_screens`).
+- **source tag** = the label at the end of every brief line. Only these 4: `[user]` · `[their reference]` ·
+  `[must-have list]` · `[library ref]`.
+- **must-have** = an item from the closed list in step 5 that the person did not mention.
+- **key screen** = the ONE screen built and shown first. Default: Home. Onboarding-only job: its first step.
+
+## Order of authority (applies to every line of the brief)
+1. The person's own words (`[user]`, then `[their reference]`) win.
+2. Sapientaste rules and data (`[must-have list]`, `[library ref]`) come next.
+3. The model's own defaults come last, and never go into the brief. Where the library has fewer than 3 close
+   references, write a `Thin:` line (step 8); the routed skill uses the neighbour niches and our rules (a strong "search real examples" suggestion only on the 2nd change
+   to the same thing or an ask our references do not cover) and only then the model's own knowledge, labelled "model fallback" in the profile's `Decisions`.
+IF the person asks for something that looks AI-made or unlike real top apps (purple gradient, cream page, five
+colours, glass on every card) → still write it as `[user]`, and add one line `Push-back: <what> — <reason> [library ref]`.
+The routed skill says it ONCE, gently; the person's answer decides (see `sapientaste:design` "Order of authority").
+
+## Procedure
+
+### Step 0 — Decide whether to run.
+WHEN the request asks to make, build, design, redesign, improve, polish, clean up, restyle or deslop an app, a screen,
+a flow or a component → DO run this skill before any other Sapientaste skill.
+| Case | Do |
+|---|---|
+| No `.sapientaste/brief.md` yet | Run steps 1–12. |
+| Brief exists, request adds a new screen, flow, audience or reference | Run steps 1–9 for the new part only; append its lines; ask only questions the new part raises (≤ 3). |
+| Brief exists, request is a change to a built screen ("make the button bigger") | Do not run. Add one `[user]` line under `## Changes` and go to the routed skill. |
+| Not design work (a crash, a test, a build error, data code) | Do not run. |
+| The person says "skip the brief" | Do not run. Write `Brief: skipped by the person [user]` as the brief's only line. |
+IF unsure → run it.
+
+### Step 1 — Read. Silent.
+Platform line (always, in the brief): `Platform: <native stack> in the iOS Simulator [source]` — the project's own
+stack, else SwiftUI; web only when the person said web. Never plan an HTML page for an app request.
+Read the person's words, every attached image or link, the project's code (stack, existing screens, theme file), the
+profile and the brief if they exist. Write nothing in chat.
+
+### Step 2 — What the app does and for whom.
+Write 3 lines: the app's core job (the ONE thing it exists for), who it is for, the stack (SwiftUI, Expo / React
+Native, web). Tag each line. IF the person did not say who it is for → write `Audience: not given` and make it question
+Q-B in step 10. IF there is no code → the stack is question Q-D (default: SwiftUI).
+EXAMPLE: good = `Core job: log a run in one tap and see this week's distance [user]`. Bad = `A beautiful, modern
+fitness experience` (no source, no job).
+
+### Step 3 — Screens, jobs and flows.
+1. List every screen the person named `[user]`.
+2. Add the screens in the `Also key` column of the category table in `sapientaste:design` step 2 (shopping → basket
+   and empty basket; finance → add / transfer; …). Tag them `[must-have list]`.
+3. One line per screen: `<screen> — job: <what the person opens it for and the question it answers>`.
+4. Flows: one line per flow, screens joined by `→`, ≤ 3 steps before the core job (`Welcome → pick goal → Home`).
+   Directly under EACH flow line, one `States:` line from the guide (call `get_craft` with `name: "states-and-flows"`,
+   no section → the whole guide), with only the sections that
+   apply, tagged `[must-have list]`. The guide is UX only: it says what a flow contains, never layout:
+   `States: §1 peak = <screen>, ending = <screen> · §2 step 1 progress > 0 · §5 <break-it states> [· §4 / §6 / §7]`.
+   §1 and §5 on every flow; §2 only on flows that show step progress; §4 on the flow where a cap is hit; §6 where a wait happens;
+   §7 where an amount is committed. Never list a layout item (the removed sections 3, 15, 23, 25, 27 do not exist).
+   Example: `Welcome → goal → level → Home` / `States: §1 peak = Home's first lesson ready, ending = Home ·
+   §2 step 1 progress > 0 · §5 offline mid-flow [must-have list]`.
+CHECK: every screen has a job line; every flow reaches the core job in ≤ 3 steps; every flow has its `States:` line
+naming its peak and ending screens.
+
+### Step 4 — Read their references properly (skip when there are none).
+For each image the person gave (most often 1–3 image-board pins or screenshots):
+1. IF the image is a file on disk (or the person saved it into `.sapientaste/drops/`) → measure it:
+   `python3 $S/measure_screen.py <image> --pt-width 393 --json work/ref-<n>.json` (margins, type sizes, colours,
+   bottom button) and `python3 $S/colour_check.py <image> --type <screen type>` (colour families, page class).
+   An image-board pin is often not a full phone screenshot: then read the numbers as proportions of the width.
+2. IF it is only in the chat (no file) → read it by eye and add `(by eye)` to each line.
+3. Write 5 lines per reference, each tagged `[their reference]`:
+   - layout = the 4 axes of `sapientaste:design` step 6 (key-screen layout · navigation · where the result lives ·
+     reveal gesture), one value each from that step's closed lists;
+   - colours = page, ink and the one main colour as hex;
+   - type = the sizes in pt (largest, body, smallest);
+   - the one bold idea (the single thing that makes it not generic) in ≤ 12 words;
+   - what to keep and what to change (never copy its art, names or words).
+CHECK: every reference has all 5 lines; 0 lines say "nice", "clean" or "modern" without a number or a named thing.
+
+### Step 5 — Must-haves the person did not mention (closed list).
+Add, per screen, every item this table gives. Tag each `[must-have list]`. Only these 12 items exist:
+empty · loading · error · success · first-run · permission ask · haptics · largest text size · dark mode · Reduce Motion ·
+limit reached (quota / paywall cap: count + plain sentence + exact refresh date) · break-it states (offline mid-flow,
+failed payment, Restore with nothing to restore — `get_craft states-and-flows`).
+
+| Screen type | Must-haves |
+|---|---|
+| every screen | largest text size · dark mode · Reduce Motion |
+| home, list, feed, search results | empty · loading · error · first-run |
+| detail | loading · error |
+| paywall, purchase, checkout | error (failed payment) · break-it states · success |
+| the screen where the cap is hit (the action that runs out), and the paywall if the cap leads to it | limit reached (one shared component; not on Home unless the capped action lives there) |
+| add, edit, form, compose | error (per field) · success · haptics |
+| onboarding, welcome | first-run · §2 step 1 progress > 0 · §1 its ending screen named · permission ask (only for a feature that needs it: notifications, camera, photos, location, health, microphone, contacts) |
+| paywall, checkout | loading (prices) · error (purchase failed) · success · haptics |
+| camera, photo picker, map | permission ask · error (permission denied) |
+| any one-tap state change (check off, like, save, add to basket) | haptics · success (in place, with Undo for about 3 s) |
+| settings, profile, account | only the "every screen" row |
+IF a screen fits two rows → take both rows. IF unsure → the home row.
+
+### Step 6 — Motion moments.
+For each screen call `find_moments` with the screen in one sentence (its state included), `app`, and `motion_dial`
+(the profile's Motion dial; none → 3). Write the top 3 moments per screen, one line each, tagged `[library ref]`.
+
+### Step 7 — Picture slots.
+Call `get_craft` `visuals` (section `slot`). For each screen write ONE line: `Art: <slot kind, size>` or `Art: none
+(<reason>)`, tagged `[library ref]`. Needs art: welcome, onboarding, feature intro, empty, success, paywall, permission,
+product lists, profile photo, the key screen's visual move. No art: settings, forms, text lists.
+Write under it: `First build: every slot drawn in code [must-have list]`. Any illustration slot → ask Q-F in step 10.
+
+### Step 8 — Closest library references.
+For each screen type call `find_by_category` with `app` (what the app is, from step 2), `project` (its name),
+`prefer_style` (the profile's family; none → your best match from `get_family` with no name) and `component` (the
+screen type). Use the same `app`, `project` and `prefer_style` on every call. Write the top 3–5 reference ids per screen
+(anchor ids, never app names), marking `deep` ones, tagged `[library ref]`.
+IF a result has a `thin` block or fewer than 3 close references → write `Thin: <screen> (<n> close) → neighbour
+niches; search real examples only on a trigger (2nd change, ask not covered) [library ref]`.
+
+### Step 9 — Save the brief.
+Write `.sapientaste/brief.md` with exactly these headings, in this order (create `.sapientaste/` if missing):
+```
+# Brief · <app name> · <date>
+## App            (core job, audience, stack)
+## Screens        (one line per screen: name — job)
+## Flows
+## Their references
+## Must-haves     (per screen)
+## Motion moments (per screen)
+## Picture slots  (per screen)
+## Library references (per screen, Thin: lines)
+## Questions      (asked, answer or default taken)
+## Changes        (later [user] changes, newest last)
+```
+Every line under a heading ends with one source tag. A line with no source is deleted, not guessed.
+CHECK (T1): this command prints `0`:
+`grep -vE '^\s*(#|$|```)' .sapientaste/brief.md | grep -vcE '\[(user|their reference|must-have list|library ref)\]'`
+
+### Step 10 — Ask at most 3 questions.
+1. Pick up to 3 from this closed list, in this order, and only the ones the brief could not answer. Q-F (illustration
+   method) is asked whenever its condition holds and does NOT count toward the 3:
+   | Id | Ask only when | Question (simple words) | Default |
+   |---|---|---|---|
+   | Q-A | the core job is unclear | "What is the ONE thing people come to this app for?" | the job in step 2, from their words |
+   | Q-B | `Audience: not given` | "Who is it for?" | the audience of the closest library references |
+   | Q-C | 2+ screens could come first | "Which screen should I make first?" | Home (onboarding-only job: its first step) |
+   | Q-D | no project code | "iPhone app in SwiftUI, or Expo / React Native?" | SwiftUI |
+   | Q-F | a screen has an illustration slot (step 7) and the profile has no `Illustration method:` | "How should I make the illustrations? 1) In code (recommended): sharp, light, easy to animate. 2) With ChatGPT: you paste my prompt, I trace the picture into SVG so it animates too." | code (ChatGPT stays the backup, `sapientaste:assets` §0) |
+   | Q-E | they gave a reference with colours | "Keep the colours from your picture, or let me pick from real apps?" | keep theirs (a never-list colour such as purple or cream also gets the one push-back line) |
+2. Ask one at a time with the client's question tool if it has one; else all in one short list. Each question shows its
+   default ("If you skip this, I'll use …").
+3. Never ask about installs, tools, settings, simulators, Bold Text, image-tool accounts, fonts or hex values here (Q-F is the only picture question).
+4. Write each answer under `## Questions` as `<id>: <answer> [user]`. IF the person does not answer, or says "go
+   ahead" → take the default and write `<id>: default <value>` with the default's own tag (Q-A `[user]`, Q-B and Q-C
+   `[library ref]`, Q-D `[must-have list]`, Q-E `[their reference]`, Q-F `[must-have list]`), and say in one line which defaults you took.
+CHECK: ≤ 3 questions; each has a default; 0 questions about installs or settings.
+
+### Step 11 — Route and build ONE key screen.
+| The request | Next skill |
+|---|---|
+| new app, new screen, new flow, "design / make / build X" | `sapientaste:design` |
+| an existing screen to improve, "looks AI-made", "polish", "deslop" | `sapientaste:deslop` |
+| "fix what's on screen" about the running app | `sapientaste:screen` |
+| only motion or interaction | `sapientaste:animate` |
+| only pictures, icons, a mascot | `sapientaste:assets` |
+IF unsure → `sapientaste:design` for a new thing, `sapientaste:deslop` for an existing screen.
+The next skill reads the brief instead of asking again, and builds the key screen first.
+
+### Step 12 — Tell the person in one line.
+`Brief saved to .sapientaste/brief.md (<n> screens, <m> must-haves added).` Do not print the brief.
+
+## Example (one sentence + 2 image-board screens)
+Person: "make a plant care app like these" + 2 images.
+```
+## App
+Core job: water each plant on time and see which one is due today [user]
+Audience: not given → Q-B, default: home plant owners with 3–15 plants [library ref]
+## Screens
+Home — job: which plants need water today [must-have list]
+Plant page — job: this plant's care and its next watering [must-have list]
+## Their references
+Ref 1 layout: grid · tab bar · inline on the item · tap (by eye) [their reference]
+Ref 1 bold idea: each plant card shows a water-level bar as a drop shape [their reference]
+## Must-haves
+Home: empty · loading · error · first-run · largest text size · dark mode · Reduce Motion [must-have list]
+## Picture slots
+Home: Art: plant cut-outs on each card, 96 pt [library ref]
+First build: every slot drawn in code [must-have list]
+```
+Bad: `Users love a calm green aesthetic` (no source → deleted).
+
+## Checks (all must be yes before handing over)
+1. T1 · Does `.sapientaste/brief.md` exist with the 10 headings of step 9, in order?
+2. T1 · Does the step 9 command print `0` (every line has one of the 4 source tags)?
+3. T1 · Does every screen have a job line, its must-haves from the step 5 table, its picture-slot line and its
+   library references (or a `Thin:` line)?
+4. T1 · Were their references measured (or marked `(by eye)`) with all 5 lines each?
+5. T1 · Were ≤ 3 questions asked, each with a default, and 0 about installs, tools or settings?
+6. T1 · Was the brief kept out of the chat (one line only)?
+7. T2 · Did the routed skill start from the brief and build ONE key screen first?
