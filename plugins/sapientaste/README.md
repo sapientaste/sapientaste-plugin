@@ -39,7 +39,8 @@ printf '\n%s\n' 'For any app screen, flow, animation or colour work, start with 
 
 **Grok Build (the new name of Cursor) and any other agent**: add the MCP server `https://sapientaste.com/mcp` (HTTP) and sign in when asked. These get the design
 data; the commands and automatic checks come with Claude Code and Codex. Grok Build also loads the plugin from Claude
-Code; `/sapientaste:mode on-demand` switches it there too.
+Code. On-demand there is partial: `/sapientaste:mode on-demand` quiets the plugin's own nudges, but Grok Build does not
+pass the mode to the Sapientaste server, so the server's guidance stays as in auto.
 
 ## What you get
 
@@ -71,7 +72,8 @@ Sapientaste sign-in stays as it is.
 
 **Codex, Grok Build and other agents** have no plugin settings, so the choice is a command: `/sapientaste:mode
 on-demand` or `/sapientaste:mode auto` (Codex: `$mode on-demand`). It is saved in `~/.sapientaste/mode` on your Mac
-and every agent there follows it; in Claude Code the plugin setting wins when you have saved one.
+and the agents there follow it (Grok Build only partly, see above); in Claude Code the plugin setting wins when you have
+saved one.
 
 ## Update
 Claude Code: `claude plugin marketplace update sapientaste && claude plugin update sapientaste@sapientaste`
