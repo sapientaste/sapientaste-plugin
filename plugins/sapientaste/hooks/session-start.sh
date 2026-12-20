@@ -1,8 +1,9 @@
 #!/bin/sh
 # Sapientaste session rule. Prints the SessionStart JSON; points at the project's design profile when there is one.
-# Mode the person picked when enabling the plugin (userConfig "mode"; Claude Code exports it as CLAUDE_PLUGIN_OPTION_MODE).
-# Empty or anything else (Codex, an older Claude Code, not saved yet) = auto.
-mode=$(printf '%s' "${CLAUDE_PLUGIN_OPTION_MODE:-auto}" | tr 'A-Z' 'a-z')
+# Mode: the Claude Code option (userConfig "mode", exported as CLAUDE_PLUGIN_OPTION_MODE) when saved; otherwise the choice
+# made with /sapientaste:mode (Codex, Grok Build, any agent), kept in ~/.sapientaste/mode; otherwise auto.
+mode=${CLAUDE_PLUGIN_OPTION_MODE:-$(head -1 "$HOME/.sapientaste/mode" 2>/dev/null)}
+mode=$(printf '%s' "${mode:-auto}" | tr -d ' \r' | tr 'A-Z' 'a-z')
 if [ "$mode" = "on-demand" ]; then
   printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Sapientaste is in on-demand mode: use its skills and tools only when the person calls Sapientaste by name or with a Sapientaste command."}}'
   exit 0

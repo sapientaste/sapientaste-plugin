@@ -28,7 +28,8 @@ codex plugin marketplace add sapientaste/sapientaste-plugin
 codex plugin add sapientaste@sapientaste
 codex mcp add sapientaste --url https://sapientaste.com/mcp
 ```
-Your browser opens to sign in. Then quit Codex and open it again so it loads Sapientaste. In the terminal, Codex asks once to trust Sapientaste's 3 hooks: choose **Trust all**. They
+Your browser opens to sign in. Then quit Codex and open it again so it loads Sapientaste. To have it run only when you
+call it, type `$mode on-demand` in Codex once (it asks before adding one line to Codex's settings). In the terminal, Codex asks once to trust Sapientaste's 3 hooks: choose **Trust all**. They
 run the brief and the checks for you (session start, each design request, after each edit).
 
 Have other design skills in Codex? Run this once, so Codex starts with Sapientaste (it adds one line, nothing is replaced):
@@ -37,7 +38,8 @@ printf '\n%s\n' 'For any app screen, flow, animation or colour work, start with 
 ```
 
 **Grok Build (the new name of Cursor) and any other agent**: add the MCP server `https://sapientaste.com/mcp` (HTTP) and sign in when asked. These get the design
-data; the commands and automatic checks come with Claude Code and Codex.
+data; the commands and automatic checks come with Claude Code and Codex. Grok Build also loads the plugin from Claude
+Code; `/sapientaste:mode on-demand` switches it there too.
 
 ## What you get
 
@@ -53,17 +55,23 @@ data; the commands and automatic checks come with Claude Code and Codex.
 | `/sapientaste:screen` | Fix what is on screen in the running app |
 | `/sapientaste:stage` · `calm` · `steady` | Group motion, less motion, no layout jumps |
 | `/sapientaste:remember` | Turn your corrections into house rules for the project |
+| `/sapientaste:mode` | Switch between auto and on-demand, or show the mode |
 
 ## Auto or on demand
 
-When you enable the plugin, Claude Code asks **When should Sapientaste run?**
+**Claude Code**: when you install the plugin from `/plugin`, it asks **When should Sapientaste run?**
 - **auto** (recommended): Sapientaste runs on every design task by itself. You rarely type the commands: the plugin's
   hooks make the agent write the brief first and check every screen before showing it.
 - **on-demand**: for people who use their agent for much more than app design. Nothing runs and no hooks add text
   until you call Sapientaste by name or with a command such as `/sapientaste:design`. Once called, it runs its full
   method, including its own follow-up steps.
 
-Change it any time in `/config`, then start a new session. Your Sapientaste sign-in stays as it is.
+Change it any time in `/plugin configure sapientaste@sapientaste` or `/config`, then start a new session. Your
+Sapientaste sign-in stays as it is.
+
+**Codex, Grok Build and other agents** have no plugin settings, so the choice is a command: `/sapientaste:mode
+on-demand` or `/sapientaste:mode auto` (Codex: `$mode on-demand`). It is saved in `~/.sapientaste/mode` on your Mac
+and every agent there follows it; in Claude Code the plugin setting wins when you have saved one.
 
 ## Update
 Claude Code: `claude plugin marketplace update sapientaste && claude plugin update sapientaste@sapientaste`
