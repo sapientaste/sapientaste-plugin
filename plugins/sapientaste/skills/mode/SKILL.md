@@ -16,7 +16,8 @@ Two modes, the person's choice:
    person, in one line, to run `/plugin configure sapientaste@sapientaste` (or open `/config`) and pick the mode, then
    start a new session. Their Sapientaste sign-in stays as it is. Also run step 3, so Codex and other agents on this
    Mac follow the same choice.
-3. Run `sh "${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts/set-mode.sh" <mode>` (no mode = show it). It saves the choice
+3. Run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/set-mode.sh" <mode>` (no mode = show it; in Codex and other agents use this
+   plugin's own folder in place of `${CLAUDE_PLUGIN_ROOT}`). It saves the choice
    in `~/.sapientaste/mode`, which the hooks and the server connection read, and prints what each agent needs.
 4. **Codex**: if the script says the server does not get the mode yet, ask ONE question: "Codex also needs one line in
    its settings so the Sapientaste server knows the mode. Add it now?" On yes run the same script with `--codex`
