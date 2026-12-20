@@ -10,6 +10,9 @@ sapientaste.com behind sign-in, so you need a Sapientaste plan: [sapientaste.com
 
 ## Set up
 
+Needs Claude Code 2.1.271 or newer (September 2026; `claude --version`, update with `claude update`). Older versions
+do not load the plugin at all.
+
 **Claude Code**
 ```
 claude plugin marketplace add sapientaste/sapientaste-plugin
@@ -60,7 +63,7 @@ When you enable the plugin, Claude Code asks **When should Sapientaste run?**
   until you call Sapientaste by name or with a command such as `/sapientaste:design`. Once called, it runs its full
   method, including its own follow-up steps.
 
-Change it any time in `/config` (Claude Code v2.1.271 or newer), then start a new session.
+Change it any time in `/config`, then start a new session. Your Sapientaste sign-in stays as it is.
 
 ## Update
 Claude Code: `claude plugin marketplace update sapientaste && claude plugin update sapientaste@sapientaste`
