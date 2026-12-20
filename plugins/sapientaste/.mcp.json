@@ -3,9 +3,7 @@
     "sapientaste": {
       "type": "http",
       "url": "https://sapientaste.com/mcp",
-      "headers": {
-        "x-sapientaste-mode": "${user_config.mode}"
-      }
+      "headersHelper": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/mode-header.sh\""
     }
   }
 }
