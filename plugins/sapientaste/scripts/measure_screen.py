@@ -32,7 +32,7 @@ except ImportError:
     if _o.path.exists(_v) and _o.path.realpath(_s.prefix) != _o.path.realpath(_o.path.dirname(_o.path.dirname(_v))):
         _o.execv(_v, [_v] + _s.argv)
     _s.exit("Needs numpy + Pillow + scipy. Run: sh setup-visuals.sh --check (beside this script), show the person "
-            "what is missing, and on their yes run it with --install (one Python venv in ~/.sapientaste). Then run this again.")
+            "what is missing, and on their yes give them the commands --commands prints (one Python venv in ~/.sapientaste). Then run this again.")
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi

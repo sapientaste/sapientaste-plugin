@@ -10,7 +10,7 @@
    (parts that move separately — eyes, arms, coins — can then be pulled into their own groups).
    VTracer runs in a child process: when it fails or crashes (it segfaults on Python 3.14+), the trace falls back to
    potrace automatically, one stacked layer per colour (crisp for one-colour line art; many-colour art is coarser than
-   vtracer, so fix the venv: setup-visuals.sh --install). --tracer potrace forces potrace.
+   vtracer, so fix the venv: setup-visuals.sh --commands). --tracer potrace forces potrace.
 4. Cleans with SVGO but KEEPS ids (needed for animation).
 5. Proves it: renders the SVG back at the original size and prints mean / edge error (0–255 levels) and the share of
    visibly-off pixels. Good: mean < 6, edge < 14, off < 3 %. Worse → raise --colors or --detail fine.
@@ -25,7 +25,7 @@ except ImportError:
     if _o.path.exists(_v) and _o.path.realpath(_s.prefix) != _o.path.realpath(_o.path.dirname(_o.path.dirname(_v))):
         _o.execv(_v, [_v] + _s.argv)
     _s.exit("Needs numpy + Pillow. Run: sh \"$CLAUDE_PLUGIN_ROOT/scripts/setup-visuals.sh\" --check, show the person "
-            "what is missing, and on their yes run it with --install (one Python venv in ~/.sapientaste). Then run this again.")
+            "what is missing, and on their yes give them the commands --commands prints (one Python venv in ~/.sapientaste). Then run this again.")
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -135,7 +135,7 @@ def run_potrace():
     if not groups:
         return None, "potrace found nothing to trace"
     real = [c for c in counts if c >= 0.005 * counts.sum()]
-    return groups, None if len(real) <= 2 else f"{len(real)} colours traced with potrace (stacked layers); for many-colour art vtracer is finer: fix it with setup-visuals.sh --install"
+    return groups, None if len(real) <= 2 else f"{len(real)} colours traced with potrace (stacked layers); for many-colour art vtracer is finer: fix it with setup-visuals.sh --commands"
 
 
 groups = None

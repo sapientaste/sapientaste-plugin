@@ -7,3 +7,5 @@ __pycache__/
 *.wav
 *.webm
 *.gif
+# built on first use from scripts/ocr.swift
+plugins/sapientaste/scripts/ocr

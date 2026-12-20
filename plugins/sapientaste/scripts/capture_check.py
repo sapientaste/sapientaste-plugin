@@ -22,12 +22,12 @@ try:
     from PIL import Image, ImageFilter
 except ImportError:
     # 2026-12-11: Codex and Claude both ran plain `python3` and stopped on "numpy is unavailable". Switch to the
-    # Sapientaste kit's Python (setup-kit installs numpy + Pillow there) instead of failing; say the fix if none exists.
+    # Sapientaste kit's Python (the setup-kit commands put numpy + Pillow there) instead of failing; say the fix if none exists.
     for _py in (os.path.expanduser("~/.sapientaste/venv/bin/python3"), os.environ.get("SAPIENTASTE_PYTHON", "")):
         if _py and os.path.isfile(_py) and os.path.realpath(sys.prefix) != os.path.realpath(os.path.expanduser("~/.sapientaste/venv")):
             os.execv(_py, [_py] + sys.argv)
-    sys.exit("capture_check needs numpy + Pillow. Fix once: sh scripts/setup-kit.sh --install "
-             "(or: python3 -m pip install --user numpy pillow), then run this again.")
+    sys.exit("capture_check needs numpy + Pillow. Fix once: sh scripts/setup-kit.sh --commands prints the commands "
+             "for the person to run in Terminal, then run this again.")
 
 def label(mask):
     try:

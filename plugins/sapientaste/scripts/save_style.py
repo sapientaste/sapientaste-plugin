@@ -4,7 +4,7 @@ in the app follows it (empty states, success, paywall, onboarding, icons' compan
 
   python save_style.py --name "Soft 3D" --kind clay --palette "#016DF4,#FEB502,#111111,#FFFFFF" \
      --outline none --shading "soft 3D, top-left light, soft contact shadow" --mood "calm, warm" \
-     --route code|native|mcp|api|browser --prompt "<the style prompt that made it>" [--preview path] [--profile .sapientaste/profile.md]
+     --route code|native|mcp|browser --prompt "<the style prompt that made it>" [--preview path] [--profile .sapientaste/profile.md]
 Replaces the "## Visual style" section if it exists.
 """
 import argparse, datetime, os, re

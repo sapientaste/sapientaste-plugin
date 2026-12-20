@@ -53,7 +53,7 @@ WHEN `Illustration method: code` AND an illustration needs detail beyond flat sh
 light, a "ChatGPT feel") AND the first design has been shown AND `setup-visuals.sh --check --detail` lists the
 detail kit as missing → DO offer it ONCE, in plain words, with the one command:
    "For this level of detail (soft shadows and highlights) I can draw it in code with two free open-source tools. Install
-   them? It's one command: `sh setup-visuals.sh --install --detail`."
+   them? `sh setup-visuals.sh --commands --detail` prints the commands to run in Terminal."
 - What it gives: `skia-pathops` (Skia boolean path ops) or `shapely` cut each shadow / highlight shape out of its body
   shape, so the shadow never spills past the edge; `resvg` renders the SVG back to PNG to check it; `svgo` cleans the
   paths and keeps the animatable ids; `vtracer` still traces ChatGPT art. (resvg, svgo, vtracer come with the base
@@ -71,15 +71,14 @@ angle. CHECK: 0 white highlight layers; 2 shadow tones; every spark on the same 
 
 ## 1b. Pick the app's visual style ONCE (before the first visual) — the person chooses from pictures
 1. `python "${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts/visual_routes.py" --tools "<your own tool names, comma-separated>"`
-   → which way this setup makes pictures: native image tool (Codex) → connected image MCP → the person's API key
-   (`gen_image.py`) → their browser (their own ChatGPT / Higgsfield / Magnific tab) → code (always).
+   → which way this setup makes pictures: native image tool (Codex) → connected image MCP → their browser (their own ChatGPT / Higgsfield / Magnific tab) → code (always).
    First build (T1): use the `code` route, whatever the script prints. The other routes are used only after the
    person picked ChatGPT in §0 or accepted the §3 item 3 backup offer.
 2. `visual_styles` (MCP, pass app + mood) → 6 style cards (preview, rules, prompt skeleton). Take the 4–6 that fit.
 3. Make one option per style for THIS app's main slot (e.g. the welcome hero), in the app's palette:
    first build → route code: `python style_preview.py --palette "<primary>,<secondary>,<ink>,<page>" --subject "<what
    the app is about>"` (the four hex values from the profile's colour scheme; no colour scheme yet → run
-   `sapientaste:color` first). Later, after the image tool ask, route native / mcp / api / browser → fill each style's
+   `sapientaste:color` first). Later, after the image tool ask, route native / mcp / browser → fill each style's
    prompt skeleton and generate; say first that it uses the person's own account / credits, and ask before the first call.
 4. `python style_board.py board.png <options…> --labels "…" --title "<App> · pick a visual style"` → show ONE picture.
    Ask: "Which style? (1–N) — I'll save it for the whole app."
@@ -180,10 +179,10 @@ Order of authority: the person's own art and words > this skill > your own defau
       the profile and never ask again in this project; later slots get their prompt in the same format with the same
       tool. Offer only these 3 tools, in this order. IF the session has a connected image tool (a Higgsfield MCP, a
       native image tool) → mention it as a fourth line "or I can make it here with <tool> (uses your credits)".
-   2b. **Getting the picture yourself (T1): an API first, never the clipboard.** WHEN you make the picture yourself
+   2b. **Getting the picture yourself (T1): a connected tool first, never the clipboard.** WHEN you make the picture yourself
       (the person picked a tool and said "make it", or asked you to) → DO use the first route that exists, in this
-      order (`visual_routes.py` lists them): (a) a connected image tool or image MCP; (b) `gen_image.py` with the
-      person's own key; (c) only when neither exists, the person's browser tab: type the prompt with the browser tool,
+      order (`visual_routes.py` lists them): (a) a connected image tool or image MCP; (b) only when none exists, the
+      person's browser tab: type the prompt with the browser tool,
       save the image with the page's own download button, then look for the file ONLY in `~/Downloads` and the
       browser's set download folder. Never copy, paste, read or write the person's clipboard (no clipboard tool, no
       `pbcopy` / `pbpaste`, no "copy image"), and never search their home folder or another app's folders (clipboard
@@ -447,12 +446,12 @@ no budget for new ones → DO:
 CHECK: 0 products dropped; every provided image used or listed as unused with the reason; 0 non-product slots sharing
 a file.
 
-## 4. Tools on the person's Mac — ask once, install all, never before the first design
+## 4. Tools on the person's Mac — ask once, never before the first design
 WHEN the first design has been shown AND a dropped image needs cutting out or tracing (§3 item 4) → DO run
 `sh "${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts/setup-visuals.sh" --check`. If anything is missing, show the list
 with one line each on the exact reason for THIS image ("vision_mask — to lift the plant off its white background"),
-ask ONE question ("Install these now?"), and on yes run `setup-visuals.sh --install` (Homebrew, a Python venv in
-~/.sapientaste, npm). On no, keep the code art in the slot and say in one line what the image will need later.
+ask ONE question ("Install these now?"), and on yes show the commands `setup-visuals.sh --commands` prints (Homebrew,
+a Python venv in ~/.sapientaste, npm) for the person to run in Terminal, or run them in this session if they ask. On no, keep the code art in the slot and say in one line what the image will need later.
 Never ask for these before the first design is shown: code art needs no installs. Detailed code art (shadows and
 highlights) adds `--detail` (§0b), offered only then.
 

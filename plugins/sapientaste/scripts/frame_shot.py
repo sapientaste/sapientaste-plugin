@@ -12,7 +12,7 @@ except ImportError:
     if _o.path.exists(_v) and _o.path.realpath(_s.prefix) != _o.path.realpath(_o.path.dirname(_o.path.dirname(_v))):
         _o.execv(_v, [_v] + _s.argv)
     _s.exit("Needs Pillow. Run: sh setup-visuals.sh --check (beside this script), show the person "
-            "what is missing, and on their yes run it with --install (one Python venv in ~/.sapientaste). Then run this again.")
+            "what is missing, and on their yes give them the commands --commands prints (one Python venv in ~/.sapientaste). Then run this again.")
 from PIL import Image, ImageDraw
 ap = argparse.ArgumentParser(); ap.add_argument("inp"); ap.add_argument("out")
 ap.add_argument("--pt-width", type=float, default=393); ap.add_argument("--bg", default="#E9E9E9"); ap.add_argument("--margin", type=int, default=40)

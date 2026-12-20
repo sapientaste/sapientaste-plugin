@@ -111,7 +111,7 @@ except ImportError:
     if _o.path.exists(_v) and _o.path.realpath(_s.prefix) != _o.path.realpath(_o.path.dirname(_o.path.dirname(_v))):
         _o.execv(_v, [_v] + _s.argv)
     _s.exit("Needs numpy + Pillow. Run: sh \"$CLAUDE_PLUGIN_ROOT/scripts/setup-visuals.sh\" --check, show the person "
-            "what is missing, and on their yes run it with --install (one Python venv in ~/.sapientaste). Then run this again.")
+            "what is missing, and on their yes give them the commands --commands prints (one Python venv in ~/.sapientaste). Then run this again.")
 from PIL import Image; import numpy as np
 fd = tempfile.mkdtemp(); subprocess.run(["ffmpeg", "-loglevel", "error", "-i", clip, "-vf", "fps=60,scale=402:-2", f"{fd}/f%04d.png"], check=True)
 fr = sorted(glob.glob(f"{fd}/f*.png")); A = [np.asarray(Image.open(f).convert("L"), float) for f in fr]

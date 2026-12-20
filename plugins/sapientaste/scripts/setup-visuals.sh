@@ -1,18 +1,20 @@
 #!/bin/sh
-# Sapientaste · visuals toolchain — check what's missing, and install it ALL after ONE yes from the person.
+# Sapientaste · visuals toolchain — check what's missing and print the exact commands to add it. It installs NOTHING.
 #   sh setup-visuals.sh --check      → one line per missing / broken tool: name · why it's needed · how it installs
 #                                      (exit 1 if any). Ends with a real smoke trace, so "all set" means it works.
-#   sh setup-visuals.sh --install    → installs everything missing in one go, then re-checks:
+#   sh setup-visuals.sh --commands   → the exact Terminal commands for everything missing (exit 1 if any), for the
+#                                      person to run themselves (--install is an old name for the same thing):
 #        · Python venv in ~/.sapientaste/venv on Python 3.12 or 3.13 (the first found; Homebrew python@3.13 if neither)
 #          with pillow, numpy, scipy, vtracer, resvg-py. vtracer segfaults on Python 3.14+/3.15, so a venv on any
 #          other Python is rebuilt.
 #        · potrace, svgo, resvg (Homebrew when available; svgo falls back to npm into ~/.sapientaste/node)
 #        · vision_mask (the bundled Swift file, compiled on-device for cut-outs)
-#   add --detail (with --check or --install) → also the detail kit for code-drawn illustrations with cel shadows and
+#   add --detail (with --check or --commands) → also the detail kit for code-drawn illustrations with cel shadows and
 #        highlights (a "ChatGPT feel" in pure code): skia-pathops + shapely in the venv (boolean cuts of shadow /
 #        highlight shapes out of each body). Offered only when the person picked Code for detailed art (assets §0b).
 # Everything lands in ~/.sapientaste; nothing system-wide except Homebrew formulas.
-# The skill must ask the person first: list the missing tools and why, ONE question, install only on yes.
+# The skill asks the person first: list the missing tools and why, ONE question, and on yes show these commands for
+# the person to run in their Terminal (or run them for the person, in their session, if they ask).
 # colour_check.py and visual_check.py do NOT need any of this (they fall back to a stdlib PNG reader).
 HOME_DIR="$HOME/.sapientaste"; VENV="$HOME_DIR/venv"; NODE_DIR="$HOME_DIR/node"; BIN="$HOME_DIR/bin"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -83,35 +85,36 @@ if [ "$1" = "--check" ] || [ -z "$1" ]; then
   printf "missing:\n%s" "$missing"; exit 1
 fi
 
-if [ "$1" = "--install" ]; then
-  mkdir -p "$HOME_DIR" "$BIN"
+if [ "$1" = "--commands" ] || [ "$1" = "--install" ]; then
+  [ -z "$missing" ] && { echo "visuals toolchain: all set"; exit 0; }
+  cmds=""; add() { cmds="$cmds  $1
+"; }
   HAVE_BREW=0; command -v brew >/dev/null 2>&1 && HAVE_BREW=1
-  [ $HAVE_BREW = 1 ] || echo "Homebrew not found: potrace / resvg / Python 3.13 need it — install it from https://brew.sh (one line in Terminal), then run this again. Doing the rest now."
-  if [ $HAVE_BREW = 1 ]; then
-    command -v potrace >/dev/null 2>&1 || brew install potrace
-    command -v resvg >/dev/null 2>&1 || brew install resvg
-    svgo_bin >/dev/null || brew install svgo
-    pick_python >/dev/null || brew install python@3.13
+  pkgs=""
+  command -v potrace >/dev/null 2>&1 || pkgs="$pkgs potrace"
+  command -v resvg >/dev/null 2>&1 || pkgs="$pkgs resvg"
+  if ! svgo_bin >/dev/null; then { [ $HAVE_BREW = 0 ] && command -v npm >/dev/null 2>&1; } || pkgs="$pkgs svgo"; fi
+  BASE_PY=$(pick_python) || { pkgs="$pkgs python@3.13"; BASE_PY=/opt/homebrew/opt/python@3.13/bin/python3.13; }
+  if [ -n "$pkgs" ]; then
+    if [ $HAVE_BREW = 1 ]; then add "brew install$pkgs"
+    else add "# first install Homebrew: paste the one line from https://brew.sh, then:"; add "brew install$pkgs"; fi
   fi
-  if ! svgo_bin >/dev/null && command -v npm >/dev/null 2>&1; then
-    mkdir -p "$NODE_DIR" && (cd "$NODE_DIR" && npm install --silent svgo@3 >/dev/null)
+  if ! svgo_bin >/dev/null && [ $HAVE_BREW = 0 ] && command -v npm >/dev/null 2>&1; then
+    add "mkdir -p ~/.sapientaste/node && cd ~/.sapientaste/node && npm install svgo@3 && cd -"
   fi
-  BASE_PY=$(pick_python)
   if [ -z "${SAPIENTASTE_PY:-}" ]; then
-    vv=$(venv_ver)
-    if [ -n "$vv" ] && [ "$vv" != 3.12 ] && [ "$vv" != 3.13 ]; then echo "rebuilding the venv (it is on Python $vv)"; rm -rf "$VENV"; fi
-    if [ -n "$BASE_PY" ]; then
-      [ -x "$VENV/bin/python" ] || "$BASE_PY" -m venv "$VENV"
-      if ! { "$PY" -c "import PIL, numpy, scipy, vtracer, resvg_py" 2>/dev/null && smoke; }; then
-        "$VENV/bin/pip" install -q --upgrade pip && "$VENV/bin/pip" install -q --force-reinstall $PKGS
-      fi
-    else
-      echo "No Python 3.12 / 3.13 found and Homebrew could not add one: the venv was not built."
+    vv=$(venv_ver); rebuild=0
+    if [ -n "$vv" ] && [ "$vv" != 3.12 ] && [ "$vv" != 3.13 ]; then rebuild=1
+    elif [ -n "$vv" ] && "$PY" -c "import PIL, numpy, scipy, vtracer, resvg_py" 2>/dev/null && ! smoke; then rebuild=1; fi
+    [ $rebuild = 1 ] && add "rm -rf ~/.sapientaste/venv"
+    { [ -z "$vv" ] || [ $rebuild = 1 ]; } && add "\"$BASE_PY\" -m venv ~/.sapientaste/venv"
+    if [ -z "$vv" ] || [ $rebuild = 1 ] || ! "$PY" -c "import PIL, numpy, scipy, vtracer, resvg_py" 2>/dev/null; then
+      add "~/.sapientaste/venv/bin/pip install --upgrade pip && ~/.sapientaste/venv/bin/pip install $PKGS"
     fi
+    if [ $DETAIL = 1 ] && ! "$PY" -c "import pathops, shapely" 2>/dev/null; then add "~/.sapientaste/venv/bin/pip install $DPKGS"; fi
   fi
-  [ -x "$BIN/vision_mask" ] || xcrun swiftc -O "$HERE/vision_mask.swift" -o "$BIN/vision_mask"
-  if [ $DETAIL = 1 ] && [ -x "$VENV/bin/pip" ]; then "$PY" -c "import pathops, shapely" 2>/dev/null || "$VENV/bin/pip" install -q $DPKGS; fi
-  if [ $DETAIL = 1 ]; then exec sh "$0" --check --detail; fi
-  exec sh "$0" --check
+  [ -x "$BIN/vision_mask" ] || add "mkdir -p ~/.sapientaste/bin && xcrun swiftc -O \"$HERE/vision_mask.swift\" -o ~/.sapientaste/bin/vision_mask"
+  printf "Sapientaste installs nothing itself. To add what is missing, run these in Terminal, then: sh \"%s/setup-visuals.sh\" --check\n%s" "$HERE" "$cmds"
+  exit 1
 fi
-echo "usage: setup-visuals.sh --check | --install [--detail]"; exit 2
+echo "usage: setup-visuals.sh --check | --commands [--detail]"; exit 2

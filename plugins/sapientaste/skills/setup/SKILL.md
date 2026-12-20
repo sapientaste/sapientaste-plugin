@@ -60,23 +60,23 @@ may come first, and only when the tools are missing or answer `Unauthorized`.
 **Design-kit nudge.**
 WHEN a person asks for design, illustration or animation work AND `sh $S/setup-kit.sh --check` reports anything
 missing → DO add ONE short line (a tip, never a question, never blocking the design), in plain words:
-`Tip: install the Sapientaste design kit for detailed SVG art, proper colours, shadows and animation checks — one
-command: sh <plugin>/scripts/setup-kit.sh --install` (Xcode and Homebrew are the only parts the person installs by
-hand; say so if they are missing). Show it on the person's FIRST design request, right away, and again at each illustration or animation job while anything is missing. The kit is the one exception to "never ask
+`Tip: install the Sapientaste design kit for detailed SVG art, proper colours, shadows and animation checks — the
+commands are printed by: sh <plugin>/scripts/setup-kit.sh --commands` (the plugin installs nothing itself: the person
+runs the printed commands in their Terminal, or asks you to run them). Show it on the person's FIRST design request, right away, and again at each illustration or animation job while anything is missing. The kit is the one exception to "never ask
 again". The first design is never held back for it. CHECK: the line appears on every design / illustration /
 animation job while the kit is incomplete; 0 designs delayed by it.
 
 WHEN the first design (the key screen) has been shown AND one of the tools below is missing → DO add ONE line under
 Next: "To make it better I can set up: <tool> — <its reason, written for THIS app>". At most 3 tools in that line,
-in this table's order. IF the person says yes → set it up (or give them the one command for their own terminal). IF
+in this table's order. IF the person says yes → give them the exact commands (`--commands` prints them) to run in their own Terminal, or run them in this session if they ask you to; the plugin's scripts never install anything themselves. IF
 no or no answer → go on without it and never ask again in this project; write `Setup declined: <tool>` in the profile.
 
 | Tool | How to see it is missing | The exact reason to give | How to set it up |
 |---|---|---|---|
 | Xcode + an iOS Simulator (SwiftUI projects) | `xcode-select -p` fails, or `xcrun simctl list devices booted` is empty and no runtime is installed | "so I can run the screen, tap the interactions and check it in light and dark instead of judging code" | the person installs Xcode from the App Store; then `xcrun simctl boot "<device>"` |
 | Bold Text on the simulator | `sh $S/sim-bold.sh status` says off | "many people use Bold Text; I check that nothing wraps or clips with it on" | `sh $S/sim-bold.sh on` (no install; ask once) |
-| Image tools for tracing and cut-outs | `sh $S/setup-visuals.sh --check` lists anything missing | "to cut out and trace the picture you saved into .sapientaste/drops/" | `sh $S/setup-visuals.sh --install` |
-| Detail kit for code-drawn illustrations (skia-pathops, shapely) | `sh $S/setup-visuals.sh --check --detail` lists it, and the person picked Code for art with shadows and highlights | "for this level of detail I can draw it in code with two free open-source tools" | `sh $S/setup-visuals.sh --install --detail` (asked through `sapientaste:assets` §0b) |
+| Image tools for tracing and cut-outs | `sh $S/setup-visuals.sh --check` lists anything missing | "to cut out and trace the picture you saved into .sapientaste/drops/" | the commands `sh $S/setup-visuals.sh --commands` prints |
+| Detail kit for code-drawn illustrations (skia-pathops, shapely) | `sh $S/setup-visuals.sh --check --detail` lists it, and the person picked Code for art with shadows and highlights | "for this level of detail I can draw it in code with two free open-source tools" | the commands `sh $S/setup-visuals.sh --commands --detail` prints (asked through `sapientaste:assets` §0b) |
 | A browser the agent can drive | no browser tool in your tool list | "<screen> has fewer than 3 close references; I want to look at real apps for it" | Claude Code: the Claude in Chrome extension, then `/chrome`; Codex: Plugins → Chrome; Cursor: its built-in browser |
 | An image tool account | the profile has no `Image tool:` line and a slot needs art code cannot draw well | asked through `sapientaste:assets` §3 item 3 (ChatGPT · Higgsfield · Magnific), not here | — |
 `$S` = `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"`.

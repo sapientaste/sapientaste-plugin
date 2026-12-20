@@ -37,7 +37,7 @@ except ImportError:                                            # system python3 
         py = os.path.expanduser(py)
         if os.path.exists(py) and os.path.realpath(sys.prefix) != os.path.realpath(os.path.expanduser("~/.sapientaste/venv")):
             os.execv(py, [py] + sys.argv)
-    sys.exit("judge_probe.py needs numpy, Pillow and scipy (run setup-visuals.sh --install)")
+    sys.exit("judge_probe.py needs numpy, Pillow and scipy (setup-visuals.sh --commands prints how to add them)")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATUS_PT, HOME_PT = 59, 34

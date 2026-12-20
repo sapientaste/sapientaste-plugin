@@ -67,7 +67,21 @@ Claude Code: `claude plugin marketplace update sapientaste && claude plugin upda
 · Codex: `codex plugin marketplace upgrade sapientaste`
 
 ## Optional design kit (Mac)
-`sh scripts/setup-kit.sh --install` inside the plugin adds the free tools used for detailed SVG art, colour checks and
-recordings (xcodegen, ffmpeg, resvg, potrace, svgo, a small Python kit).
+`sh scripts/setup-kit.sh --commands` inside the plugin prints the commands that add the free tools used for detailed
+SVG art, colour checks and recordings (xcodegen, ffmpeg, resvg, potrace, svgo, a small Python kit). You run them yourself.
 
-Questions: contact@sapientaste.com
+## What this plugin runs and sends
+
+- **Hooks** (Claude Code and Codex): three plain shell scripts in `hooks/`, run at session start, on each message you
+  send and after each file edit. They only read your message or the edited file on your computer and add a short note
+  for the agent. In on-demand mode only the session-start one runs, and it adds one line.
+- **Network**: the plugin contacts only sapientaste.com: the MCP server (`https://sapientaste.com/mcp`, your sign-in,
+  the tool calls and the mode you picked) and, at most once a day at session start, `https://sapientaste.com/plugin/version`
+  to tell you when a new version is out.
+- **Stays on your computer**: your project code, screenshots, recordings and files. The scripts in `scripts/` run
+  locally; `scripts/ocr.swift` is compiled on your Mac the first time it is needed (`vision_mask.swift` when you run
+  the design-kit commands).
+- **Installs nothing**: `scripts/setup-kit.sh --commands` only prints the commands for the optional design kit; you run
+  them yourself.
+
+Privacy: https://sapientaste.com/privacy · Questions: contact@sapientaste.com

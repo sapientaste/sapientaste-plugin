@@ -25,7 +25,7 @@ def _png(path):
     d = open(path, "rb").read()
     if d[:8] != b"\x89PNG\r\n\x1a\n":
         raise SystemExit(f"{path}: not a PNG (without Pillow only PNG screenshots can be read — export as PNG, or run "
-                         "setup-visuals.sh --install for the venv)")
+                         "setup-visuals.sh --commands for the venv)")
     i, idat, plte, trns = 8, [], None, None
     while i < len(d):
         n, = struct.unpack(">I", d[i:i + 4]); t = d[i + 4:i + 8]; body = d[i + 8:i + 8 + n]
