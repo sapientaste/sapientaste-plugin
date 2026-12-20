@@ -1,6 +1,6 @@
 ---
 name: calm
-description: Take motion away from an app that feels slow, busy, floaty or over-animated — fades and springs on every row, tabs that slide, numbers that count up on load, endless pulses and shimmers, staggered lists on screens opened all day. Puts every animation on trial against the app's Motion dial and Sapientaste's moment map, deletes or shrinks the ones that fail, handles what breaks when motion is removed, and cleans up. Only subtracts. Use automatically during /deslop when motion is part of the problem, when someone says "too much animation", "it feels slow", "calm it down", and before shipping a screen people open many times a day.
+description: Take motion away from an app that feels slow, busy, floaty or over-animated — fades and springs on every row, tabs that slide, numbers that count up on load, endless pulses and shimmers, staggered lists on screens opened all day. Puts every animation on trial against the app's Motion dial and Sapientaste's moment map, deletes or shrinks the ones that fail, handles what breaks when motion is removed, and cleans up. Only subtracts. Helps during /deslop when motion is part of the problem, when someone says "too much animation", "it feels slow", "calm it down", and before shipping a screen people open many times a day.
 ---
 
 # Sapientaste · calm

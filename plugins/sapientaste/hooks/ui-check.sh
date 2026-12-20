@@ -1,6 +1,10 @@
 #!/bin/sh
 # Sapientaste quick check: after a UI file is written, flag the mistakes that make apps look AI-made.
 # Reads the hook JSON on stdin, prints findings for the agent (line numbers + rule ids only). Never blocks.
+# Mode the person picked when enabling the plugin (userConfig "mode"; Claude Code exports it as CLAUDE_PLUGIN_OPTION_MODE).
+# Empty or anything else (Codex, an older Claude Code, not saved yet) = auto.
+mode=$(printf '%s' "${CLAUDE_PLUGIN_OPTION_MODE:-auto}" | tr 'A-Z' 'a-z')
+[ "$mode" = "on-demand" ] && { cat >/dev/null; exit 0; }  # on-demand: no nudges
 input=$(cat)
 files=$(printf '%s' "$input" | grep -o '"file_path" *: *"[^"]*"' | sed 's/.*: *"//; s/"$//')
 [ -z "$files" ] && files=$(printf '%s' "$input" | grep -o '\*\*\* \(Add\|Update\) File: [^\\"]*' | sed 's/.*File: //')

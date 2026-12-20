@@ -1,6 +1,6 @@
 ---
 name: color
-description: Choose and place every colour of an app the way top apps do — pure neutral pages, ONE primary colour, at most one secondary that is the primary's complement — built by a script so the result is the same on every model, and checked on screenshots. Never the AI look (cream or beige pages, purple, pink, terracotta, five unrelated colours). Use automatically for any colour, palette, theme, accent, button colour, dark mode, illustration colour, gradient or "make it less flat" decision, and whenever colours look mismatched or AI-made.
+description: Choose and place every colour of an app the way top apps do — pure neutral pages, ONE primary colour, at most one secondary that is the primary's complement — built by a script so the result is the same on every model, and checked on screenshots. Never the AI look (cream or beige pages, purple, pink, terracotta, five unrelated colours). Helps with any colour, palette, theme, accent, button colour, dark mode, illustration colour, gradient or "make it less flat" decision, and when colours look mismatched or AI-made.
 ---
 
 # Sapientaste · color

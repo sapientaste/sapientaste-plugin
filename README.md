@@ -51,8 +51,16 @@ data; the commands and automatic checks come with Claude Code and Codex.
 | `/sapientaste:stage` · `calm` · `steady` | Group motion, less motion, no layout jumps |
 | `/sapientaste:remember` | Turn your corrections into house rules for the project |
 
-You rarely type them: the skills load by themselves for UI work, and the plugin's hooks make the agent write the
-brief first and check every screen before showing it.
+## Auto or on demand
+
+When you enable the plugin, Claude Code asks **When should Sapientaste run?**
+- **auto** (recommended): Sapientaste runs on every design task by itself. You rarely type the commands: the plugin's
+  hooks make the agent write the brief first and check every screen before showing it.
+- **on-demand**: for people who use their agent for much more than app design. Nothing runs and no hooks add text
+  until you call Sapientaste by name or with a command such as `/sapientaste:design`. Once called, it runs its full
+  method, including its own follow-up steps.
+
+Change it any time in `/config` (Claude Code v2.1.271 or newer), then start a new session.
 
 ## Update
 Claude Code: `claude plugin marketplace update sapientaste && claude plugin update sapientaste@sapientaste`

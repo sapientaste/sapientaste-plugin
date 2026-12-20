@@ -2,7 +2,10 @@
   "mcpServers": {
     "sapientaste": {
       "type": "http",
-      "url": "https://sapientaste.com/mcp"
+      "url": "https://sapientaste.com/mcp",
+      "headers": {
+        "x-sapientaste-mode": "${user_config.mode}"
+      }
     }
   }
 }

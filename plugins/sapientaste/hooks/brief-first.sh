@@ -3,6 +3,10 @@
 # WHEN the prompt asks to make, design, redesign or improve an app or a screen → DO add a hidden instruction: run the
 # skill sapientaste:brief first (it writes .sapientaste/brief.md silently, asks ≤ 3 questions), then route.
 # Pure sh + grep (no python: on a fresh Mac `python3` can open an install dialog). Never blocks; prints nothing otherwise.
+# Mode the person picked when enabling the plugin (userConfig "mode"; Claude Code exports it as CLAUDE_PLUGIN_OPTION_MODE).
+# Empty or anything else (Codex, an older Claude Code, not saved yet) = auto.
+mode=$(printf '%s' "${CLAUDE_PLUGIN_OPTION_MODE:-auto}" | tr 'A-Z' 'a-z')
+[ "$mode" = "on-demand" ] && { cat >/dev/null; exit 0; }  # on-demand: no nudges
 input=$(cat)
 # Only the prompt text matters: drop everything before the "prompt" field (ids, paths, cwd) and lower-case it.
 p=$(printf '%s' "$input" | tr '\n' ' ' | sed 's/.*"prompt"[[:space:]]*:[[:space:]]*"//' | tr 'A-Z' 'a-z')

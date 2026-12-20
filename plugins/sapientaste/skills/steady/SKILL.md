@@ -1,6 +1,6 @@
 ---
 name: steady
-description: Find and fix layout jumps in an app — icons that slide when a button like Search is tapped, tab or chip labels that nudge their neighbours when selected, numbers that jiggle, badges that push icons, buttons that resize when a spinner shows, screens that jump when images, data or fonts arrive, bars the keyboard shoves around. Taps each control on the running app, measures every element that moved without changing (shift_check.py), names the cause in the code, fixes it, and measures again. Use automatically in /check and /animate verify, and whenever someone says "it jumps", "the icons move", "it twitches", "the layout shifts".
+description: Find and fix layout jumps in an app — icons that slide when a button like Search is tapped, tab or chip labels that nudge their neighbours when selected, numbers that jiggle, badges that push icons, buttons that resize when a spinner shows, screens that jump when images, data or fonts arrive, bars the keyboard shoves around. Taps each control on the running app, measures every element that moved without changing (shift_check.py), names the cause in the code, fixes it, and measures again. Part of /check and /animate verify; helps when someone says "it jumps", "the icons move", "it twitches", "the layout shifts".
 ---
 
 # Sapientaste · steady

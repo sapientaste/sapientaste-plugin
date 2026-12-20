@@ -1,6 +1,6 @@
 ---
 name: deslop
-description: Improve an EXISTING app screen that looks AI-made, generic, flat or "off", with proof — measure it, compare it with real apps that fit, fix it in the app's own code, measure again and show before → after. Use automatically when someone says make this screen better, polish, clean up, it looks AI-made / vibe-coded / generic / like every other app, unslop or deslop, or asks to improve the design of a screen that already exists.
+description: Improve an EXISTING app screen that looks AI-made, generic, flat or "off", with proof — measure it, compare it with real apps that fit, fix it in the app's own code, measure again and show before → after. Helps when someone says make this screen better, polish, clean up, it looks AI-made / vibe-coded / generic / like every other app, unslop or deslop, or asks to improve the design of a screen that already exists.
 ---
 
 # Sapientaste · deslop

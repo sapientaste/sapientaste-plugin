@@ -1,6 +1,6 @@
 ---
 name: design
-description: Design a new app screen, flow or whole app from a plain sentence, the way a senior product designer would, from real measured apps instead of the AI default. Use automatically for any request to design, build, create, mock up or redesign UI — onboarding, paywall, home, list, detail, settings, empty state, sheet, card, tab bar, any SwiftUI or Expo / React Native screen — even when the person never says "design". Also for paywall, checkout, onboarding, setup, quota, credits, free cap, limit, offline, failed payment, restore, empty list, loading wait, progress bar, quantity, tip and top-up screens (get_craft states-and-flows: UX only, never layout).
+description: Design a new app screen, flow or whole app from a plain sentence, the way a senior product designer would, from real measured apps instead of the AI default. Helps with requests to design, build, create, mock up or redesign UI — onboarding, paywall, home, list, detail, settings, empty state, sheet, card, tab bar, any SwiftUI or Expo / React Native screen. Covers paywall, checkout, onboarding, setup, quota, credits, limit, offline, failed payment, restore, empty list, loading, progress, quantity, tip and top-up screens too (get_craft states-and-flows: UX only, never layout).
 ---
 
 # Sapientaste · design

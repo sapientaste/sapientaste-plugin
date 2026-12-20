@@ -1,6 +1,6 @@
 ---
 name: animate
-description: Add or fix animation and interaction so an app feels native — press feedback, toggles, checkmarks, sheets, transitions, loading, pull-to-refresh, swipes, drags, haptics, onboarding motion — using timings and springs measured from 1,203 real interactions. Use automatically whenever a screen has anything the person taps, drags or waits for, whenever animation, transition, spring, gesture or haptics come up, and for every interaction built by the design or deslop skills. Typed by hand as /animate (also /animation or /motion).
+description: Add or fix animation and interaction so an app feels native — press feedback, toggles, checkmarks, sheets, transitions, loading, pull-to-refresh, swipes, drags, haptics, onboarding motion — using timings and springs measured from 1,203 real interactions. Helps whenever a screen has something the person taps, drags or waits for, when animation, transition, spring, gesture or haptics come up, and for every interaction built by the design or deslop skills. Command: /animate (also /animation or /motion).
 ---
 
 # Sapientaste · animate

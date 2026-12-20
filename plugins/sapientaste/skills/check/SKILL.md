@@ -1,6 +1,6 @@
 ---
 name: check
-description: Review an app screen before showing it or calling it done — taste rules, the first-try checks, colour system, contrast in light and dark, spacing, type scale, tap sizes, large text, states — with numbers, then fix what fails. Use automatically before presenting, reporting or screenshotting ANY screen you built or changed, and whenever someone asks does this look right, review, critique or check this screen. Also for paywall, checkout, onboarding, setup, quota, credits, free cap, limit, offline, failed payment, restore, empty list, loading wait, progress bar, quantity, tip and top-up screens (get_craft states-and-flows: UX only, never layout).
+description: Review an app screen before showing it or calling it done — taste rules, the first-try checks, colour system, contrast in light and dark, spacing, type scale, tap sizes, large text, states — with numbers, then fix what fails. Helps before presenting, reporting or screenshotting a screen built or changed with Sapientaste, and when someone asks does this look right, review, critique or check this screen. Covers paywall, checkout, onboarding, setup, quota, credits, limit, offline, failed payment, restore, empty list, loading, progress, quantity, tip and top-up screens too (get_craft states-and-flows: UX only, never layout).
 ---
 
 # Sapientaste · check
