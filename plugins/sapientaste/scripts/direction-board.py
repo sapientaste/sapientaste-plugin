@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sapientaste direction board — show 2–3 directions as ONE picture, in seconds, before anything is built.
+"""Sapientaste direction board — show 2–4 directions or ideas as ONE picture, in seconds, before anything is built.
 
   python3 direction-board.py board.json [out.png]
 
@@ -21,11 +21,15 @@ board.json:
 Blocks (top to bottom): title (+ action), sub, photo (height, label, img), heading (+ link), strip (n, captions, imgs),
 rows ([[left, right]…]), timeline ([[time, place, note]…]), map (height; draws a route in the accent), card (height),
 chips ([…]), button (label; only on screens with one main action — never on Home/list/settings), gap (pt).
+Free drawing: "art": "<svg elements>" (or "art": "idea-a.svg", a path next to board.json) on a direction draws your own
+SVG in the 402 × 874 frame, clipped to the phone, under the blocks. Use it when the blocks cannot show the layout
+(full-bleed picture, floating card, badge, object). Give ids a prefix per idea (a-, b-, c-); "clock": "#FFFFFF" sets the
+status-bar colour over dark art.
 Every colour you draw must have a source (what the person asked, their references, or a named reference app) — never
 a model default (terracotta/rust on cream, purple, pink, a colour argued from the app's name).
 Writes an SVG next to the PNG; the PNG is made with macOS Quick Look (qlmanage). Standard library only.
 """
-import base64, html, json, mimetypes, os, subprocess, sys, tempfile
+import base64, html, json, mimetypes, os, re, shutil, subprocess, sys, tempfile
 
 W, H, R = 402, 874, 44            # phone frame in points
 M = 24                             # side margin
@@ -58,13 +62,23 @@ def photo(x, y, w, h, r, href, fill, cid):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>'
 
 
-def phone(d, ox, oy, idx):
+def art_svg(d, base, idx):
+    s = d.get("art") or ""
+    if s and "<" not in s:
+        s = open(os.path.join(base, s), encoding="utf-8").read()
+    s = re.sub(r"<\?xml.*?\?>|<!DOCTYPE.*?>", "", s, flags=re.S).strip()
+    if not s: return ""
+    return (f'<clipPath id="art{idx}"><rect width="{W}" height="{H}" rx="{R}"/></clipPath><g clip-path="url(#art{idx})">{s}</g>'
+            f'<rect width="{W}" height="{H}" rx="{R}" fill="none" stroke="#C8C8C8" stroke-width="2"/>')
+
+
+def phone(d, ox, oy, idx, base="."):
     c = {"page": "#FFFFFF", "ink": "#111111", "text2": "#5F5F5F", "card": "#F5F5F5", "hair": "#DDDDDD",
          "button": "#202020", "onButton": "#FFFFFF", "accent": None}
     c.update({k: v for k, v in (d.get("colors") or {}).items() if v is not None or k == "accent"})
     acc = c.get("accent") or c["ink"]
     out = [f'<g transform="translate({ox},{oy})">', f'<rect width="{W}" height="{H}" rx="{R}" fill="{c["page"]}" stroke="#C8C8C8" stroke-width="2"/>',
-           text(32, 34, "9:41", 15, c["ink"], 600)]
+           art_svg(d, base, idx), text(32, 34, "9:41", 15, d.get("clock") or c["ink"], 600)]
     y, n = 64, 0
     for b in d.get("blocks", []):
         n += 1; cid = f"c{idx}_{n}"
@@ -129,7 +143,7 @@ def phone(d, ox, oy, idx):
 def main():
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
         print(__doc__); sys.exit(0 if len(sys.argv) > 1 else 2)
-    spec = json.load(open(sys.argv[1])); dirs = spec["directions"][:3]
+    spec = json.load(open(sys.argv[1])); dirs = spec["directions"][:4]; base = os.path.dirname(os.path.abspath(sys.argv[1]))
     png = sys.argv[2] if len(sys.argv) > 2 else os.path.splitext(sys.argv[1])[0] + ".png"
     G, top = 48, 96; sw_h = 34 * max(len(d.get("swatches", [])) for d in dirs) + 24
     BW, BH = len(dirs) * W + (len(dirs) + 1) * G, top + H + sw_h + 24
@@ -139,7 +153,7 @@ def main():
     for i, d in enumerate(dirs):
         x = G + i * (W + G)
         parts.append(text(x, 44, d["name"], 30, "#111111", 700) + text(x, 74, d.get("feel", ""), 17, "#555555"))
-        parts.append(phone(d, x, top, i))
+        parts.append(phone(d, x, top, i, base))
         for j, sw in enumerate(d.get("swatches", [])):
             hexv, role, src = (list(sw) + ["", "", ""])[:3]; y = top + H + 22 + j * 34
             label = f"{hexv}  {role}" + (f" ({src})" if src else "") if hexv.startswith("#") else role
@@ -147,14 +161,16 @@ def main():
             parts.append(text(x + 34, y + 18, label, 16, "#333333"))
     parts.append("</g></svg>")
     svg = os.path.splitext(png)[0] + ".svg"; open(svg, "w").write("".join(parts))
-    tmp = tempfile.mkdtemp()
+    tmp = tempfile.mkdtemp(); scale = 2 if SQ <= 2000 else 1      # 2x: words stay readable when the person zooms in
     try:
-        r = subprocess.run(["qlmanage", "-t", "-s", str(int(SQ)), "-o", tmp, svg], capture_output=True, timeout=60)
+        r = subprocess.run(["qlmanage", "-t", "-s", str(int(SQ * scale)), "-o", tmp, svg], capture_output=True, timeout=60)
     except subprocess.TimeoutExpired:
         r = subprocess.CompletedProcess([], 1)
     made = os.path.join(tmp, os.path.basename(svg) + ".png")
     if r.returncode == 0 and os.path.exists(made):
-        os.replace(made, png); print(png)
+        # crop the square back to the board, so the frames fill the picture the person sees
+        subprocess.run(["sips", "-c", str(int(BH * scale)), str(int(BW * scale)), made], capture_output=True)
+        shutil.move(made, png); print(png)
     else:
         print(svg + "  (no PNG: qlmanage unavailable — open the SVG in any viewer)")
 

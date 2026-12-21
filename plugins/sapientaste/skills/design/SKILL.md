@@ -86,7 +86,7 @@ Bad = refusing, asking again on the next screen, or turning the whole palette pu
 2. FAIL → fix in the current code (delete words first), call it again. Never show a screen until it says PASS.
 3. iOS app: capture the running screen in the Simulator, then run `python3 $S/capture_check.py <capture.png> --type <screen|success|empty|onboarding>`
    (ghost shapes left at low opacity, dead space over 140 pt / 240 pt on success, clipped edges). FAIL → fix, capture again.
-4. The method, every time: sketch the direction first (one picture) → build → run in the Simulator with real taps and
+4. The method, every time: sketch the direction first (one picture; asked for ideas = every idea drawn in it) → build → run in the Simulator with real taps and
    drags (XcodeBuildMCP in Codex, the simulator tool in Claude) → check_screen + capture_check → only then show.
 5. Every drag / swipe / flick: build it from `get_craft gestures` section "Drag to commit" (finger 1:1, release spring
    seeded with the finger's speed, commit on 0.5 of travel or a > 450 pt/s flick, grab mid-glide with no jump), then run
@@ -221,6 +221,19 @@ Run `sapientaste:color` now. It chooses the scheme, builds every colour with `pa
 If unsure about the scheme: neutral + one primary.
 
 ### Step 6 — Direction.
+- **Ideas (T1).** WHEN the person asks for ideas, options, concepts or suggestions, with or without a reference → DO, in
+  the SAME reply, before any text about them:
+  1. Write 2–4 ideas (default 3). Each changes ONE visible thing and keeps the rest of the content and its order.
+  2. Draw every idea as its own phone frame in ONE picture: `python3 $S/direction-board.py board.json board.png`. Use
+     the `blocks`; IF the layout does not fit them (a full-bleed picture, a floating card, an object, a badge) → draw the
+     frame yourself as SVG in a 402 × 874 box and pass it as `art`. Rough is fine; a reader must see the layout, the
+     real colours, the screen's real words and the idea's one visual change without reading your text.
+  3. Open the PNG yourself: text inside its frame, nothing overlapping, the ideas tell apart in 2 s. Fix, draw again.
+  4. Show the IMAGE in the reply with the client's image or file tool. A folded widget, a link or a path is not showing.
+  5. Under it: one line per idea, your pick and why in one line, then ask "Which one should I build?" and stop.
+  CHECK: 1 image in the reply; frames = ideas; 0 ideas described in text only; 0 frames made only of grey boxes; 0 code.
+  Example: good = three framed sketches of the same sign-up screen (daylight map, night map, membership pass), then 3
+  lines. Bad = a table of three ideas; bad = three grey wireframes in a panel the person has to open.
 - IF the person gave a reference screen (image, link or named app) → it sets the structure. DO:
   1. Measure it and write its 4 axes (table below) and its animation style in 3 lines ("what I take").
   2. Make 2–3 directions that ALL keep the reference's 4 axes, its section order and its animation style. They differ

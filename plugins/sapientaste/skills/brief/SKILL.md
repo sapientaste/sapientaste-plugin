@@ -39,6 +39,7 @@ a flow or a component → DO run this skill before any other Sapientaste skill.
 | No `.sapientaste/brief.md` yet | Run steps 1–12. |
 | Brief exists, request adds a new screen, flow, audience or reference | Run steps 1–9 for the new part only; append its lines; ask only questions the new part raises (≤ 3). |
 | Brief exists, request is a change to a built screen ("make the button bigger") | Do not run. Add one `[user]` line under `## Changes` and go to the routed skill. |
+| The person asks for ideas, options or suggestions before building ("suggest a few ideas", "what could this look like") | Run steps 1–9, then `sapientaste:design` step 6 "Ideas": draw every idea in ONE picture, show the image in that same reply, ask "Which one should I build?". Skip step 10's other questions. Build nothing before the pick. |
 | Not design work (a crash, a test, a build error, data code) | Do not run. |
 | The person says "skip the brief" | Do not run. Write `Brief: skipped by the person [user]` as the brief's only line. |
 IF unsure → run it.
@@ -169,6 +170,7 @@ CHECK: ≤ 3 questions; each has a default; 0 questions about installs or settin
 ### Step 11 — Route and build ONE key screen.
 | The request | Next skill |
 |---|---|
+| ideas, options or suggestions, nothing to build yet | `sapientaste:design` step 6 "Ideas", then stop for the pick |
 | new app, new screen, new flow, "design / make / build X" | `sapientaste:design` |
 | an existing screen to improve, "looks AI-made", "polish", "deslop" | `sapientaste:deslop` |
 | "fix what's on screen" about the running app | `sapientaste:screen` |
