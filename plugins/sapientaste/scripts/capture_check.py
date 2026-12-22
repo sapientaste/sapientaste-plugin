@@ -6,6 +6,8 @@
 Checks (T1 = must pass before showing):
   G · ghosts: faint leftover shapes (an old icon at low opacity, a half-faded control) — contrast with what is behind
       them too low to read (ΔL 3–14 on 0–255) but big enough to see. Fix: remove it, or make it a real element ≥ 3:1.
+      Not ghosts, so skipped: the grid lines and tinted zones of a price / data chart (a note says how many; look at them
+      yourself), and the edge of a flat box that holds real text or icons (a stepper box, a pill, a segmented control).
   D · dead space: a neutral, empty band taller than 140 pt between content blocks (not inside a gradient or photo).
       Fix: move the blocks into one composition or give the space a job.
   E · edge cuts: a solid element touching the left / right screen edge in a straight cut (clipped, not full-bleed).
@@ -47,6 +49,56 @@ def label(mask):
                                 lab[ny, nx] = n; st.append((ny, nx))
         return lab, n
 
+def chart_plot(L, strong):
+    """Find a chart by its grid: 4+ evenly spaced hairlines that the data crosses. List dividers, tables and calendar
+    grids have even hairlines too, but nothing runs across them, so ghosts there are still reported.
+    Returns (x0, x1, y0, y1, mask of the grid lines) or None."""
+    H, W = L.shape
+    def lines(A, along, lo, hi):                                   # rows of A that are a hairline over a long stretch
+        mid, a, b = A[2:-2], A[:-4], A[4:]
+        thin = (np.abs(mid - (a + b) / 2) >= 1.2) & (np.abs(mid - (a + b) / 2) < 40) & (np.abs(a - b) < 2.5)
+        n = thin[:, lo:hi].sum(1); ys = np.where(n >= along)[0] + 2
+        groups = np.split(ys, np.where(np.diff(ys) > 2)[0] + 1) if len(ys) else []
+        return [int(g[np.argmax(n[g - 2])]) for g in groups], thin
+    rows, thin = lines(L, 0.25 * W, 0, W)
+    best = []
+    for i in range(len(rows)):                                     # the longest run with one even gap (a hidden line may leave a double gap)
+        for j in range(i + 1, min(i + 3, len(rows))):
+            gap = rows[j] - rows[i]
+            if not 12 <= gap <= 140: continue
+            run = [rows[i], rows[j]]
+            for y in rows[j + 1:]:
+                k = (y - run[-1]) / gap
+                if 0.5 < k < 2.4 and abs(k - round(k)) * gap <= 2: run.append(y)
+                elif k >= 2.4: break
+            if len(run) > len(best): best = run
+    if len(best) < 4: return None
+    crossed = [y for y in best if (strong[y] & strong[max(0, y - 4)] & strong[min(H - 1, y + 4)]).any()]
+    if len(crossed) < 3 or len(crossed) < 0.4 * len(best): return None
+    on = np.where(thin[[y - 2 for y in best]].sum(0) >= max(1, 0.15 * len(best)))[0]
+    x0, x1, y0, y1 = int(on.min()), int(on.max()), best[0], best[-1]
+    gap = int(np.median(np.diff(best))); top, bot = max(0, y0 - gap), min(H, y1 + gap)
+    grid = np.zeros((H, W), bool)
+    for y in best: grid[max(0, y - 1):y + 2, x0:x1 + 1] = True
+    cols, _ = lines(L.T, 0.25 * (y1 - y0), y0, y1)
+    for x in cols:
+        if x0 <= x <= x1: grid[top:bot, max(0, x - 1):x + 2] = True
+    return x0, x1, y0, y1, grid
+
+def holds_content(L, strong, region):
+    """True when a faint shape is only a piece of something bigger: the end of a flat box (20 pt or more each way) that has
+    readable text or icons in it, or the page itself showing between two boxes."""
+    H, W = L.shape; ys, xs = np.where(region); tone = np.median(L[region]); same = np.abs(L - tone) <= 1.5
+    pick = np.argsort(np.abs(L[ys, xs] - tone))[0]; st = [(int(ys[pick]), int(xs[pick]))]; seen = np.zeros((H, W), bool); seen[st[0]] = True
+    while st:
+        y, x = st.pop()
+        for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= ny < H and 0 <= nx < W and same[ny, nx] and not seen[ny, nx]: seen[ny, nx] = True; st.append((ny, nx))
+    ys, xs = np.where(seen); y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+    if y1 - y0 > 0.6 * H and x1 - x0 > 0.9 * W: return True        # the page
+    if min(y1 - y0, x1 - x0) < 19: return False                    # a glyph
+    return int(strong[y0 + 2:y1 - 1, x0 + 2:x1 - 1].sum()) >= 12
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("img"); ap.add_argument("--scale", type=float, default=3); ap.add_argument("--json", action="store_true")
     ap.add_argument("--type", default="screen", help="success / empty / onboarding allow up to 240 pt of air (success anchor); others 140")
@@ -66,6 +118,11 @@ def main():
     smooth = np.asarray(Image.fromarray(chroma.astype(np.uint8)).filter(ImageFilter.MedianFilter(9))).astype(float)
     faint = (diff > 3) & (diff < 14) & ~near_strong & (smooth < 40)  # skip vivid gradient / photo areas
     faint[:59, :] = False                                         # status bar zone
+    # the soft edge of a clearly visible surface: values between two tones 15+ apart (a faded glyph differs by less than 14)
+    L8 = Image.fromarray(np.clip(L, 0, 255).astype(np.uint8)); hi5 = np.asarray(L8.filter(ImageFilter.MaxFilter(5))).astype(float); lo5 = np.asarray(L8.filter(ImageFilter.MinFilter(5))).astype(float)
+    faint &= ~((hi5 - lo5 >= 15) & (hi5 - L >= 2) & (L - lo5 >= 2))
+    plot = chart_plot(L, strong); in_chart = 0
+    if plot: faint &= ~plot[4]                                     # the grid of a chart is not a leftover
     s_far = np.asarray(Image.fromarray((strong * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(49))) > 0  # within 24 pt of a solid element
     lab, n = label(faint)
     fails, notes = [], []
@@ -83,8 +140,12 @@ def main():
             if (L[reg] - bg[reg]).mean() < 0 and s_far[reg].mean() > 0.8: continue   # soft drop shadow hugging a solid control (darker), not a faded leftover
             region = lab == k
             box = (slice(ys.min(), ys.max() + 1), slice(xs.min(), xs.max() + 1))
-            if min(bw, bh) >= 28 and 225 < np.median(L[box]) < 253 and np.median(chroma[box]) < 10: continue  # light surface (grey circle, card), not a ghost glyph  # light surface (grey circle, card), not a ghost glyph
+            tone = np.median(L[box])                                # light surface (grey circle, card): the rim has the tone of its inside; a faded glyph does not
+            if min(bw, bh) >= 28 and 225 < tone < 253 and np.median(chroma[box]) < 10 and abs(tone - np.median(L[region])) <= 2: continue
+            if plot and plot[0] <= xs.min() and xs.max() <= plot[1] and plot[2] <= ys.min() and ys.max() <= plot[3]: in_chart += 1; continue
+            if holds_content(L, strong, region): continue
             fails.append(f"G ghost: faint shape at x {xs.min()}–{xs.max()} pt, y {ys.min()}–{ys.max()} pt ({bw}×{bh} pt, contrast ΔL ≈ {diff[lab == k].mean():.0f}/255). Remove it, or make it a real element at ≥ 3:1.")
+    if in_chart: notes.append(f"{in_chart} faint shape(s) inside the chart (x {plot[0]}–{plot[1]} pt, y {plot[2]}–{plot[3]} pt) not counted as ghosts: tinted zones or pieces of the grid. Look at them yourself.")
     # D · dead space: rows with no marks, neutral colour, inside the content span
     rowmarks = (diff >= 14).sum(1); rowchroma = smooth.mean(1)
     content = np.where(rowmarks > 2)[0]
