@@ -91,7 +91,10 @@ Never put a haptic inside a shared button style (it fires on every tap and doubl
 6. Every move decelerates into its stop. No linear or ease-in curves for UI motion; use the measured spring.
 7. A container and its contents move as one. A new surface grows from the thing that was tapped (about 0.3 s, no
    bounce on frequent actions).
-8. Text and buttons enter after the art lands. At most 3 staggered items move in one frame. WHEN 2+ elements move on
+8. Everything starts on the tap: new text and buttons come in as one block while the art is still moving (about
+   60–130 ms after it starts), never after it lands. Waiting for a landing is only for story moments (logo film, splash,
+   a reward's last beat). What exists before and after stays ONE view and moves (`get_craft motion-picks`, section Smooth
+   flow). At most 3 staggered items move in one frame. WHEN 2+ elements move on
    one event (screen or sheet arrives with content, a list loads, an item leaves and neighbours close up) → run
    `sapientaste:stage` for that moment (one hero, uneven gaps from measured clips, one entrance per container).
 9. One hero motion per screen. Everything else on that screen: short fades, no bounce.
