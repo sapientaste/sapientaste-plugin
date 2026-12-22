@@ -172,10 +172,10 @@ STATUS = {"light": {"success": "#178548", "warning": "#9A6700", "error": "#D3302
 
 def text_tone(C, h, tint):
     """Dark-mode "shade" = the colour's TEXT tone (links, labels on its tint). In dark it must be LIGHTER than the fill,
-    not darker: the first lightness from 0.70 up that reads ≥ 4.5:1 on #000000, #1C1C1C and the dark tint."""
+    not darker: the first lightness from 0.70 up that reads ≥ 4.5:1 on #000000, #1A1A1A and the dark tint."""
     for i in range(0, 13):
         c = hexof(0.70 + i * 0.02, C * 0.8, h)
-        if min(contrast(c, "#000000"), contrast(c, "#1C1C1C"), contrast(c, tint)) >= 4.5:
+        if min(contrast(c, "#000000"), contrast(c, "#1A1A1A"), contrast(c, tint)) >= 4.5:
             return c
     return hexof(0.94, C * 0.5, h)
 
@@ -248,9 +248,9 @@ def build(primary, secondary, pair, neutral, brand, keep=None):
                 L0, C0, h0 = oklch(out[mode][base])
                 if mode == "light":
                     cands = (hexof(L0 - d, C0, h0) for d in (0.22, 0.30, 0.38))
-                else:  # dark: the shade is a text tone, so move LIGHTER and keep ≥ 4.5:1 on #000000 / #1C1C1C
+                else:  # dark: the shade is a text tone, so move LIGHTER and keep ≥ 4.5:1 on #000000 / #1A1A1A
                     cands = (c for c in (hexof(min(0.96, oklch(sh)[0] + d), C0 * 0.8, h0) for d in (0.04, 0.08, 0.12, 0.16, 0.20))
-                             if min(contrast(c, "#000000"), contrast(c, "#1C1C1C")) >= 4.5)
+                             if min(contrast(c, "#000000"), contrast(c, "#1A1A1A")) >= 4.5)
                 fixed = next((c for c in cands if not klass(c).startswith("never")), None)
                 if fixed:
                     out[mode][key] = fixed

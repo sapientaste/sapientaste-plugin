@@ -26,7 +26,7 @@ IF there is no keep.json → write it first (`sapientaste:brief` step 1b). Never
 CHECK: 0 changed theme colours without an `allowed` line in keep.json.
 
 ## The 5 rules that must pass (T1)
-1. Page and surfaces are pure neutrals: light `#FFFFFF` + `#F5F5F5`; dark `#000000` + `#1C1C1C`. Never cream / beige.
+1. Page and surfaces are pure neutrals: light `#FFFFFF` + `#F5F5F5`; dark `#000000` + `#1A1A1A`. Never cream / beige.
    A slight tint is allowed only in 4 cases (`get_craft colour-system` C1 "Tinted greys"): inside art and photos; a
    light lean toward a non-warm primary (chroma ≤ 0.005, hue ± 40°); dark surfaces (chroma ≤ 0.009); the person asks.
 2. No never-list colour in the UI or in the art, unless the person asked for it or it is their existing brand.
