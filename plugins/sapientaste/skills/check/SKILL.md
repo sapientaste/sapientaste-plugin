@@ -54,9 +54,10 @@ Nothing is "fine" without a number. A check you could not run is reported as "no
 
 | # | Tier | Check | How to measure | Pass when |
 |---|---|---|---|---|
+| 0 | T1 | Brand and features kept (an app that already exists) | `python3 $S/keep_check.py check --screen <name> --has "<Keep list name>=<where it is on the capture>|…" --capture <capture> --nav "<tabs>" --font "<font>"`; read the names off the CAPTURE, never from memory | prints `RESULT: PASS`. A FAIL is put back, or asked with the question it prints; never waived. n/a only when keep.json says `new` |
 | 1 | T1 | Text and icon contrast | `sh $S/contrast.sh <text-hex> <bg-hex>` for every text and glyph colour, light and dark | body ≥ 4.5:1; large text and glyphs ≥ 3:1. iOS `.secondary` (3.4:1) and `.tertiary` (1.7:1) always fail |
 | 2 | T1 | Colour system | `python3 $S/colour_check.py <capture> --type <settings\|list\|form\|home\|detail\|empty\|onboarding\|paywall\|success> --primary "#HEX" --secondary "#HEX" [--content "#HEX"]` on the light and the dark capture | prints `RESULT: PASS`; add `--content "#HEX"` with the profile's content-true art colour if it has one, and `--mono-ok` only when the profile says `monochrome on purpose: <reason>` (no cream / beige page, no never-list fill, ≤ 2 hue families in the UI and ≤ 3 with art, pair ≥ 40° apart) |
-| 3 | T1 | Theme colours | `python3 $S/palette.py --check "<every fill in the theme file, comma separated>"` | prints `RESULT: PASS`. A FAIL is fixed by rebuilding the theme with `palette.py`, never by hand-picking a hex |
+| 3 | T1 | Theme colours | `python3 $S/palette.py --check "<every fill in the theme file, comma separated>"` | prints `RESULT: PASS`. A FAIL is fixed by rebuilding the theme with `palette.py`, never by hand-picking a hex. An existing app's own colours pass and are never rebuilt |
 | 4 | T2 | Layout | read the code and the capture | one spacing grid; the same side margin on every screen; one type scale; corners concentric (outer radius = inner radius + padding), measured on the outermost DRAWN edge (a ring, stroke or outline drawn outside a frame counts), never on the frame in code |
 | 5 | T1 | Cards, grouped lists, tiles, filled buttons | `python3 $S/card_probe.py <capture> x0 y0 x1 y1` (rough box in pixels) | `padding_check` PASS: the ink gap above the content = the gap below ± 2 pt (text ink sits ≈ 3 pt below its frame, so a card starting with text needs ≈ 3 pt less top padding; fail = a meter card at 18.7 top / 15.7 bottom); left / right equal unless intended; the content's left edge lines up with the title outside the card (± 1 pt); shadow reported (y, blur, opacity) or none |
 | 6 | T1 | Tap areas | measure every tappable thing | ≥ 44 × 44 pt |
@@ -149,6 +150,7 @@ pills that hug their text) — they cost nothing while building and are expensiv
 review and the fixes move to the end.
 
 ## Checks on this review itself (all must be yes)
+0. T1 · Was row 0 run on every screen of an existing app, and does it print PASS?
 1. T1 · Were the 3 build captures taken (light, dark, Bold Text)? At the end of the job: was the accessibility pass
    (step 5) run, or left pending because the person chose "Later"?
 2. T1 · Does every row of the table have a result: a number, PASS, FAIL, "n/a" or "not run"?

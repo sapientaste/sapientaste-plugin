@@ -93,6 +93,23 @@ Bad = refusing, asking again on the next screen, or turning the whole palette pu
    its 3-touch feel test in the Simulator: half-drag release glides back (≤ 12 pt per frame), short flick commits, re-grab
    doesn't jump. Never position a draggable from @GestureState.
 
+6. An app that already exists keeps its brand and its features. Pass `app_status: "existing"` and `keep` (theme, page,
+   primary, colours, features) to `check_screen`, and run `python3 $S/keep_check.py check --screen <name> --has "<every
+   feature=where it is on the capture>" --capture <capture.png>`. FAIL → put it back, or ask the question it prints. Never explain it away.
+
+## The Keep list (T1, every step; the brief's step 1b writes it)
+WHEN the app already exists (`.sapientaste/keep.json` says `existing`) → DO:
+1. Keep its theme (light or dark), page, surfaces, main colour, meaning colours (buy / sell, up / down, status), font, logo
+   and navigation exactly. Every number in this skill about white pages, pure neutrals, one primary or the never-list is
+   for NEW apps and for things you add; it never changes a colour the app already has.
+2. Keep every feature of the screen. The calm budget (step 8) orders and groups features: a tool may move into a sheet,
+   a menu or a second row only after the person says yes to that move. It never deletes one.
+3. WANT to change an item on the list? ASK FIRST, one item, with their value and yours: "Your page is dark navy #171A26.
+   Keep it (recommended), or change it to white?" No answer = keep. A yes → `keep_check.py allow <item> --to … --words "…"`.
+4. What you DO improve without asking: hierarchy, spacing, alignment, type sizes, contrast of text, tap areas, states,
+   motion, and how the features are grouped inside the screen.
+CHECK (T1): `keep_check.py check` prints `RESULT: PASS` on every screen of the job.
+
 ## Procedure
 
 ### Step 0 — Brief first.
@@ -205,12 +222,17 @@ Example: good = a grocery onboarding with 1 close reference → the food deliver
 reached, no outside search. Bad = opening an outside site on the first build.
 
 ### Step 4 — Brand.
-`get_craft` `brand-direction`. IF the app has a brand (logo, site, existing screens) → read it and keep it.
-ELSE the directions of step 6 are the brand; after the pick, write `docs/design/BRAND.md` (10 lines: name, feel,
+`python3 $S/keep_check.py show`. It prints nothing to keep, or the app's own brand and features.
+- No Keep list yet → go back to the brief's step 1b and write it. Never draw before this.
+- The app EXISTS → its brand is the Keep list. Q-0 (brief step 10) is answered or defaulted to "keep everything". Skip the
+  colour picking of step 5: the theme file stays.
+- `get_craft` `brand-direction` for a logo, a site or brand files.
+ELSE (a new app with no brand) the directions of step 6 are the brand; after the pick, write `docs/design/BRAND.md` (10 lines: name, feel,
 colours with sources, type, signature idea).
 
 ### Step 5 — Colour (T1).
-Run `sapientaste:color` now. It chooses the scheme, builds every colour with `palette.py` and writes the
+An existing app: its own colours (`palette.py` prints them as they are); add no theme it does not have. The rules below
+are for a NEW app. Run `sapientaste:color` now. It chooses the scheme, builds every colour with `palette.py` and writes the
 `Colour scheme:` line into the profile. The five rules it enforces:
 1. Page and cards are pure neutrals: `#FFFFFF` + `#F5F5F5` in light, `#000000` + `#1A1A1A` in dark. Never cream, beige or warm white.
    Slight tints only in the 4 cases of colour-system C1 "Tinted greys" (art, primary lean, dark surfaces, asked).
@@ -234,7 +256,18 @@ If unsure about the scheme: neutral + one primary.
   CHECK: 1 image in the reply; frames = ideas; 0 ideas described in text only; 0 frames made only of grey boxes; 0 code.
   Example: good = three framed sketches of the same sign-up screen (daylight map, night map, membership pass), then 3
   lines. Bad = a table of three ideas; bad = three grey wireframes in a panel the person has to open.
-- IF the person gave a reference screen (image, link or named app) → it sets the structure. DO:
+- **An existing app (T1).** Every direction and idea is drawn with the Keep list: the same theme, page, main colour, font,
+  navigation and ALL features of the screen, with their real names and numbers. Directions differ in hierarchy, grouping,
+  spacing, type and motion inside the screen. The structural outlier (item 2 below) may change the layout and the reveal; it
+  changes the navigation only as an idea the person can say yes to, labelled "changes your navigation" on the board.
+  Tag every kept feature on the thing that draws it (`data-keep="price scale"` in `art`, `"keep"` on a block, the tab bar =
+  `navigation`); an idea that moves or drops one lists it in that direction's `"asks"`. `direction-board.py` refuses a board in
+  other colours or with a feature missing. Then open the PNG and point at every feature in every frame before you say "nothing
+  removed". A picture made any other way is held to the same rule.
+  Charts and scales: a price tag, marker or crosshair sits at its value on the scale, and the last candle closes at the
+  last-price tag. A tag at the wrong height is a wrong number.
+- IF the person gave a reference screen (image, link or named app) → it sets the structure (never the colours of an
+  existing app). DO:
   1. Measure it and write its 4 axes (table below) and its animation style in 3 lines ("what I take").
   2. Make 2–3 directions that ALL keep the reference's 4 axes, its section order and its animation style. They differ
      only in theme, colour (step 5), art and copy. No structural outlier (item 2 below is skipped).
@@ -379,6 +412,10 @@ family) and one `Decisions` line in the profile records it.
    - ≤ 4 containers (cards / tiles / pills that hold content) — a list of 5 people or 4 categories is ONE container;
    - lists show the top 3 (plus "You" when you are not in it) and a "See all"; secondary facts (per-day averages,
      split totals, trios under the hero) move to the detail screen.
+   An existing app: its own features are not "extra facts". Count only what you add; group and order the rest, and ask
+   before moving one off the screen.
+   Pro tools (trading, charts, editors, dashboards, `pro-data`): people open them to see many numbers at once. The budget
+   does not apply to the tool area (chart, scales, indicators, order buttons, timeframes); it applies to everything around it.
    Write the cut list in the profile: `Moved off screen one: <fact> → <where>`.
    CHECK (T1): the first screen's hero is the move (name it in the report); 0 key screens made only of default grey
    cards + text rows + thin bars; the calm budget holds (≤ 2 supporting blocks, ≤ 10 numbers outside the hero, ≤ 4
@@ -506,6 +543,8 @@ IF the person corrected your work in this session → end with one line: "Save t
     unsure: outside the art box, under it or in its corner on the tile's padding.
 
 ## Checks before the final reply (all must be yes)
+0. T1 · Existing app: does `keep_check.py check` print `RESULT: PASS` on every screen (same theme, page, main colour and
+   navigation, 0 features gone), with a recorded yes for every item that did change?
 1. T1 · Does the profile exist and have the `Colour scheme:` line with a source for each colour?
 2. T1 · Did `palette.py` print `RESULT: PASS` and `colour_check.py` print `RESULT: PASS` on every screen, light and dark?
 3. T1 · Did every screen get 2 anchors read in full with `study_screens` and a written teardown (`docs/design/teardown-<screen>.md`: read order, blocks with sizes, rhythm, type ladder, bold idea, take / change), and does the profile's `Reading:` line show references ≥ 60 % of the bytes read?

@@ -17,6 +17,8 @@ import argparse, hashlib, json, os, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import keep_check  # noqa: E402
 SRC_EXT = {".swift", ".tsx", ".ts", ".jsx", ".js", ".kt"}
 SKIP_DIRS = {".tap", "build", "DerivedData", "node_modules", ".git", ".sapientaste", "Pods", ".expo", "dist"}
 
@@ -130,6 +132,19 @@ def verify(a) -> int:
     need = [s.strip() for s in a.need.split(",") if s.strip()]
     newest = newest_source(root)
     problems = []
+    _, keep = keep_check.find(str(root))
+    if keep_check.existing(keep):   # an app with one theme is proved in that theme only; every kept screen needs its feature check
+        need = [s for s in need if s not in ("light", "dark") or s in keep_check.themes(keep)]
+        for screen in data["screens"]:
+            if not any(keep_check.norm(n) == keep_check.norm(screen) for n in keep.get("screens") or {}):
+                continue
+            c = next((v for n, v in (keep.get("checked") or {}).items() if keep_check.norm(n) == keep_check.norm(screen)), None)
+            if not c:
+                problems.append(f"{screen}: keep_check.py check was not run (are the app's own features still there?)")
+            elif not c["ok"]:
+                problems.append(f"{screen}: keep_check.py failed (a feature, colour or the navigation changed without a yes)")
+            elif newest and c["at"] < newest - 1:
+                problems.append(f"{screen}: keep_check.py is older than the latest code change; run it again")
     if not data["screens"]:
         problems.append("nothing recorded: run `proof.py record` on each screen's captures first")
     for screen, states in sorted(data["screens"].items()):

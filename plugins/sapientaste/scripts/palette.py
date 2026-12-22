@@ -7,6 +7,8 @@ every model. Pure Python, no installs.
   python3 palette.py --primary none                              # neutral-only app (black / white main button)
   python3 palette.py --primary "#58C800" --pair none             # one primary, no secondary
   python3 palette.py --check "#1A6FE1,#4F8A5B,#D9C7A8,#B46D10"   # check a list of fills an app already uses
+  An app that already exists (.sapientaste/keep.json): its own page, surfaces, ink and main colour are printed as they
+  are, never rebuilt; another --primary is refused until the person said yes (keep_check.py allow).
   options: --neutral pure|cool   --brand (the person's own brand colour: skips the never-list)   --json
 
 What it decides (rules from craft guide `colour-system`, measured on 6,555 screens of 231 apps):
@@ -18,7 +20,9 @@ What it decides (rules from craft guide `colour-system`, measured on 6,555 scree
   art                               = the same two families + neutrals (+ at most one content-true colour)
 Exit code 1 when a never-list colour is used without --brand, or a check fails.
 """
-import argparse, json, math, sys
+import argparse, json, math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import keep_check
 
 # ───────────── colour maths (OKLCH, sRGB gamut, WCAG contrast) ─────────────
 def _lin(c): return ((c + 0.055) / 1.055) ** 2.4 if c > 0.04045 else c / 12.92
@@ -176,10 +180,29 @@ def text_tone(C, h, tint):
     return hexof(0.94, C * 0.5, h)
 
 
-def build(primary, secondary, pair, neutral, brand):
+def own_theme(keep, mode):
+    """the app's own colours for one theme: {token: hex}. Names are ours (page, surface, ink …); a `-dark` / `-light` suffix
+    belongs to that theme only, a name without one belongs to the theme of the app's page."""
+    c = keep_check.brand_colours(keep); base = "dark" if keep_check.is_dark(c["page"]) else "light"; out = {}
+    for n, h in c.items():
+        name, _, suf = n.rpartition("-")
+        if suf in ("light", "dark"):
+            if suf == mode:
+                out[name] = h
+        elif mode == base or n == "primary":
+            out.setdefault(n, h)
+    return out
+
+
+def build(primary, secondary, pair, neutral, brand, keep=None):
     out = {"notes": [], "fail": []}
     N = NEUTRALS[neutral]
     out["light"], out["dark"] = dict(N["light"]), dict(N["dark"])
+    if keep:
+        brand = True
+        pr = keep_check.primary_problem(keep, primary)
+        if pr:
+            out["fail"].append(pr)
     if primary in (None, "none"):
         out["scheme"] = "neutral only"
         out["light"].update(primary="#111111", onPrimary="#FFFFFF"); out["dark"].update(primary="#FFFFFF", onPrimary="#111111")
@@ -242,14 +265,25 @@ def build(primary, secondary, pair, neutral, brand):
         out[mode].update(STATUS[mode])
         if out[mode].get("primary") and klass(out[mode]["primary"]) == "green":
             out[mode]["success"] = out[mode]["primary"]
+    if keep:   # the app's own colours are printed as they are; ours only fill the tokens it does not have
+        live = keep_check.themes(keep)
+        for mode in ("light", "dark"):
+            own = own_theme(keep, mode)
+            out[mode].update(own)
+            if "primary" in own:
+                out[mode]["onPrimary"] = label_on(own["primary"]) or ("#FFFFFF" if contrast("#FFFFFF", own["primary"]) >= 3 else "#111111")
+        for mode in ("light", "dark"):
+            if mode not in live:
+                out["notes"].append(f"the app has no {mode} theme: do not add one unless the person asks (these {mode} values are not used).")
+        out["scheme"] += " · the app's own colours, kept"
     # contrast checks
-    for mode in ("light", "dark"):
+    for mode in (sorted(keep_check.themes(keep)) if keep else ("light", "dark")):
         t = out[mode]
         for a, b, need, what in ((t["ink"], t["page"], 7, "ink on page"), (t["ink2"], t["page"], 4.5, "ink2 on page"),
                                  (t["ink3"], t["surface"], 4.5, "ink3 on surface"), (t["onPrimary"], t["primary"], 3.0, "label on primary (>= 17 pt semibold = large text)")):
             c = contrast(a, b)
-            if c < need:
-                out["fail"].append(f"{mode}: {what} {c:.2f}:1 < {need}:1")
+            if c < need:   # on an existing app a weak pair is a question for the person, never a silent new colour
+                out["notes" if keep else "fail"].append(f"{mode}: {what} {c:.2f}:1 < {need}:1" + (" (their colours: tell the person and ask before changing it)" if keep else ""))
         if t.get("primary") and contrast(t["primary"], t["page"]) < 3:
             out["notes"].append(f"{mode}: primary {t['primary']} is under 3:1 against the page — never use it for text, icons or thin lines; fills with a label only.")
         if t.get("secondary") and contrast(t["secondary"], t["page"]) < 3:
@@ -290,7 +324,13 @@ if __name__ == "__main__":
     ap.add_argument("--check"); ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     if a.check:
-        rows, rel, fail = check([x.strip() for x in a.check.split(",") if x.strip()], a.brand)
+        fills = [x.strip() for x in a.check.split(",") if x.strip()]
+        _, keep = keep_check.find(os.getcwd())
+        if keep_check.existing(keep):
+            own = [f for f in fills if keep_check.HEX.match(f) and keep_check.in_brand(keep, f)]
+            print(f"the app's own colours, kept: {', '.join(own) or 'none of these'}")
+            fills = [f for f in fills if f not in own]
+        rows, rel, fail = check(fills, a.brand)
         for r in rows:
             print(f"{r[0]}  {r[1]:38s} L {r[2]:.2f}  C {r[3]:.3f}  h {r[4]}°")
         if rel:
@@ -299,7 +339,9 @@ if __name__ == "__main__":
         sys.exit(1 if fail else 0)
     if not a.primary:
         ap.error("--primary #HEX | none, or --check")
-    out = build(a.primary, a.secondary, a.pair, a.neutral, a.brand)
+    _, keep = keep_check.find(os.getcwd())
+    keep = keep if keep_check.existing(keep) else None
+    out = build(a.primary, a.secondary, a.pair, a.neutral, a.brand, keep)
     if a.json:
         print(json.dumps(out, indent=1)); sys.exit(1 if out["fail"] else 0)
     print(f"scheme: {out['scheme']}" + (f" · pair: {out['pair']['angle']}° {out['pair']['relation']} — {out['pair']['how']}" if out.get("pair") else ""))

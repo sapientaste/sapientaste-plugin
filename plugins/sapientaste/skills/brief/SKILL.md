@@ -50,6 +50,27 @@ stack, else SwiftUI; web only when the person said web. Never plan an HTML page 
 Read the person's words, every attached image or link, the project's code (stack, existing screens, theme file), the
 profile and the brief if they exist. Write nothing in chat.
 
+### Step 1b — Does the app already exist? The Keep list (T1, before anything is drawn).
+The app EXISTS when any one of these is true: the project has a built screen or a theme file · the person sent a
+screenshot of THEIR app · they name a live app, site or store page of theirs · they say "redesign", "improve", "my app".
+- EXISTS → write its Keep list into `.sapientaste/keep.json`, from the theme file first, a screenshot second:
+  1. `python3 $S/keep_check.py read <their screenshot>` measures the theme, the page and the strongest colours.
+  2. List what the screen DOES: every control, number, tool, tab and setting a person can see or tap, one name each.
+     Look twice; scales, indicators, timeframes, badges, steppers and centre tab buttons are the ones that get lost.
+  3. `python3 $S/keep_check.py init --app "<name>" --theme <light|dark|"light + dark"> --page "#HEX" --primary "#HEX"
+     --colour surface=#HEX [--colour buy=#HEX …] --font "<font>" --nav "Home|Chart|Trade (centre)|Chat|More"
+     --token-file <path> --screen "Chart=price scale|indicators|sell and buy buttons with live prices|…"` (one
+     `--screen` per screen in the job).
+  Never write keep.json by hand: a file in another shape blocks every later script. No scripts in this client → write the same list under `## Keep` in `.sapientaste/profile.md`.
+- NEW → `python3 $S/keep_check.py new --app "<name>"`.
+- IF unsure → it exists. Look for the theme file and ask Q-0.
+Everything on the Keep list stays exactly as it is until the person says yes to changing that item. Our colour rules
+(white pages, one primary, never-list, calm budget) are for NEW apps and for what we add; they never overrule this list.
+CHECK (T1): `.sapientaste/keep.json` exists before step 11, and for an existing app it names the theme, the page, the main
+colour, the navigation and every feature of each screen in the job.
+EXAMPLE: bad (a real complaint) = a dark navy trading app came back white, in another blue, without its indicators and
+price scale. Good = the same navy, the same blue, every tool still there; only spacing, hierarchy and type got better.
+
 ### Step 2 — What the app does and for whom.
 Write 3 lines: the app's core job (the ONE thing it exists for), who it is for, the stack (SwiftUI, Expo / React
 Native, web). Tag each line. IF the person did not say who it is for → write `Audience: not given` and make it question
@@ -98,7 +119,7 @@ failed payment, Restore with nothing to restore — `get_craft states-and-flows`
 
 | Screen type | Must-haves |
 |---|---|
-| every screen | largest text size · dark mode · Reduce Motion |
+| every screen | largest text size · dark mode (an app that already exists: only the themes it has; a new theme is Q-0, never added on your own) · Reduce Motion |
 | home, list, feed, search results | empty · loading · error · first-run |
 | detail | loading · error |
 | paywall, purchase, checkout | error (failed payment) · break-it states · success |
@@ -149,10 +170,11 @@ CHECK (T1): this command prints `0`:
 `grep -vE '^\s*(#|$|```)' .sapientaste/brief.md | grep -vcE '\[(user|their reference|must-have list|library ref)\]'`
 
 ### Step 10 — Ask at most 3 questions.
-1. Pick up to 3 from this closed list, in this order, and only the ones the brief could not answer. Q-F (illustration
-   method) is asked whenever its condition holds and does NOT count toward the 3:
+1. Pick up to 3 from this closed list, in this order, and only the ones the brief could not answer. Q-0 (their brand)
+   and Q-F (illustration method) are asked whenever their condition holds and do NOT count toward the 3:
    | Id | Ask only when | Question (simple words) | Default |
    |---|---|---|---|
+   | Q-0 | step 1b says the app EXISTS and the job is a redesign, refresh, new theme, new directions or new screens (never for a small fix: there you just keep everything) | "Your app is <dark navy #171A26> with <blue #5E7BF0>, and this screen has <n> features. I'll keep all of that and improve the rest. Keep it (recommended), or change something?" | keep everything on the Keep list |
    | Q-A | the core job is unclear | "What is the ONE thing people come to this app for?" | the job in step 2, from their words |
    | Q-B | `Audience: not given` | "Who is it for?" | the audience of the closest library references |
    | Q-C | 2+ screens could come first | "Which screen should I make first?" | Home (onboarding-only job: its first step) |
@@ -163,9 +185,13 @@ CHECK (T1): this command prints `0`:
    default ("If you skip this, I'll use …").
 3. Never ask about installs, tools, settings, simulators, Bold Text, image-tool accounts, fonts or hex values here (Q-F is the only picture question).
 4. Write each answer under `## Questions` as `<id>: <answer> [user]`. IF the person does not answer, or says "go
-   ahead" → take the default and write `<id>: default <value>` with the default's own tag (Q-A `[user]`, Q-B and Q-C
+   ahead" → take the default and write `<id>: default <value>` with the default's own tag (Q-A `[user]`, Q-0 `[user]`, Q-B and Q-C
    `[library ref]`, Q-D `[must-have list]`, Q-E `[their reference]`, Q-F `[must-have list]`), and say in one line which defaults you took.
-CHECK: ≤ 3 questions; each has a default; 0 questions about installs or settings.
+5. Q-0 answered "change <item>" → record it before drawing: `python3 $S/keep_check.py allow colour.page --to "#FFFFFF"
+   --words "<what they typed>"` (items: theme · font · nav · colour.<name> · feature:<screen>/<feature>). Only that item is
+   free now; everything else on the list stays. "Redesign it", "make it better" or "make it modern" is NOT a yes to new
+   colours, another theme or fewer features.
+CHECK: ≤ 3 questions (Q-0 and Q-F not counted); each has a default; 0 questions about installs or settings.
 
 ### Step 11 — Route and build ONE key screen.
 | The request | Next skill |
@@ -211,3 +237,4 @@ Bad: `Users love a calm green aesthetic` (no source → deleted).
 5. T1 · Were ≤ 3 questions asked, each with a default, and 0 about installs, tools or settings?
 6. T1 · Was the brief kept out of the chat (one line only)?
 7. T2 · Did the routed skill start from the brief and build ONE key screen first?
+8. T1 · Does `.sapientaste/keep.json` exist (step 1b), and was Q-0 asked when its condition held?

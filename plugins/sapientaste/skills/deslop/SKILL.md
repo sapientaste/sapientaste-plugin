@@ -43,6 +43,9 @@ in ONE line after the result, with the exact reason (`sapientaste:setup` §"Afte
    that changes the first week). Then the `also` line on each anchor names the states this screen needs.
 0. IF `.sapientaste/brief.md` does not exist → run `sapientaste:brief` first (silent brief, ≤ 3 questions). IF it
    exists → read it and never ask what it already answers.
+0b. The Keep list (T1). deslop always works on an app that EXISTS. IF `.sapientaste/keep.json` is missing → write it now
+   (`sapientaste:brief` step 1b: theme, page, main colour, meaning colours, font, navigation, every feature of the screen).
+   Nothing on it changes without the person's yes, in every mode.
 1. Read the profile. IF it is missing → create it with `sapientaste:profile`.
 2. IF the person points at the running app and not at a file → run `sapientaste:screen` step 1 and step 2 to capture
    the screen and find its code.
@@ -67,7 +70,11 @@ Ask: "Polish only, refresh, or a new theme?" Recommend `polish`. IF no answer �
   Input is only a screenshot → first rebuild it as given (launch arg `-original`), capture it, compare it with the
   screenshot, and only then fix. Anchors may inform a finding; they never replace the layout. A multi-select "Fix all"
   still means polish-sized steps. Never a new layout or theme in polish mode.
-- IF `refresh` or `new theme` → `get_craft` `brand-direction` first, and read the real brand.
+- IF `refresh` → `get_craft` `brand-direction` first, and read the real brand. The theme (light / dark), page, main colour,
+  font, navigation and features stay; hierarchy, spacing, type sizes, surfaces' order and motion get better.
+- IF `new theme` → ask Q0 before drawing: "A new theme changes your <dark navy #171A26> and <blue #5E7BF0>. Change the
+  colours, or keep them and change only the style?" (default: keep the colours). Record a yes with `keep_check.py allow`.
+  A new theme is new colours, never fewer features.
 - IF `new theme` → offer 2–3 themes that fit the category as ONE picture (`python3 $S/direction-board.py`).
   At least one theme is a structural outlier (a different layout, navigation, place for the core job's result or
   reveal gesture — `sapientaste:design` step 6's 4 axes, ≥ 2 axes different), and each theme names its signature
@@ -137,8 +144,10 @@ the person already said what to fix.
    fingerprint is the same; if the screen turned into "big left title + grey meta + plain list" and was not before,
    the fix is wrong. Show before / after framed (`frame_shot.py`).
 1. Fix in the app's own tokens and shared components. Never a one-off value on one screen.
-2. Colours: in `polish` mode keep the app's primary; still fix a cream / beige page, never-list fills and extra hue
-   families by rebuilding the theme with `python3 $S/palette.py --primary "<the app's primary>"`.
+2. Colours: the app's own colours stay (Keep list), in every mode. Fix only what breaks reading: a text colour under
+   4.5:1 moves to the app's nearest own token. A cream page, a never-list colour or a third hue family that IS their brand
+   is a finding you REPORT as one question ("Your page is cream #FBF3E4; top apps use white. Keep it, or change it?",
+   default keep), never a silent fix. Only stray one-off colours that are not on the Keep list are removed.
 3. Every interaction you touch → `sapientaste:animate`. Every empty picture slot, or icon standing in a picture slot →
    art made in code first, through `sapientaste:assets` (illustration method asked once: code recommended, ChatGPT backup traced to SVG — assets §0).
    Copy you rewrite: length and tone from the closest references' `copy_pattern` (`study_screens`), in your own words.
@@ -170,6 +179,7 @@ Bad = "restyled the whole screen" (one step, no before → after, nothing tried 
 3. T1 · Was every fix made in the tokens or a shared component (0 one-off values)?
 4. T1 · Did `sapientaste:check` pass every T1 row?
 5. T1 · In `polish` mode: is the app's brand colour unchanged, and are the layout, blocks and theme the original's?
+5a. T1 · In every mode: does `keep_check.py check --screen <name> --has "…" --capture <after.png>` print `RESULT: PASS`?
 5b. T1 · Is every `creative:` line from step 4a still true on the "after" capture (0 swapped for a default)?
 6. T2 · Were 3–4 references read in full, and are they named in the report?
 7. T1 · For a vague request ("looks AI-generated, fix it"): was exactly 1 optional question asked, with 3–6 measured suggestions and "Fix all" first — and 0 questions when the person named the fixes?

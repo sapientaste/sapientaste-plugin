@@ -32,6 +32,8 @@ Checks (T1 = must pass):
   8 T1  A pale tint (primary / secondary tint) sits only on white. A flat tint fill touching a flat light-grey surface
         (#F5F5F5, #EBEBEB) reads as a dirty blue-grey and fails (colour-system C14). Thin anti-aliased edges and soft
         shadows are ignored.
+  9 T1  An app that already exists keeps its page and theme (.sapientaste/keep.json, see keep_check.py). Its own colours are
+        exempt from checks 1–6: they are the brand, not a mistake. A different page without the person's yes fails.
 Exit code 1 when a T1 check fails.
 Runs on any Python 3: Pillow is used when present, else a stdlib PNG reader (no numpy, no venv needed).
 """
@@ -39,6 +41,7 @@ import argparse, math, os, sys
 from collections import Counter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _img  # Pillow when present, else a stdlib PNG reader: this check runs on any Python 3, no venv needed
+import keep_check
 
 M1 = ((0.4122214708, 0.5363325363, 0.0514459929), (0.2119034982, 0.6806995451, 0.1073969566),
       (0.0883024619, 0.2817188376, 0.6299787005))
@@ -198,14 +201,20 @@ if not a.photo:
         clusters = [c for c in clusters if c not in gcl] + keep
         clusters.sort(key=lambda c: -c["share"])
 fails, warns, rows = [], [], []
+_, KEEP = keep_check.find(a.image, os.path.dirname(os.path.dirname(os.path.abspath(a.profile))) if a.profile else None, os.getcwd())
+KEEP = KEEP if keep_check.existing(KEEP) else None
+own_page = bool(KEEP) and keep_check.in_brand(KEEP, page["hex"])
+def own(c):
+    """one of the app's own colours (same colour, or a tint / shade of its hue)"""
+    return bool(KEEP) and (keep_check.in_brand(KEEP, c["hex"]) or (c["C"] >= 0.03 and keep_check.brand_hue(KEEP, c["h"])))
 # 1 page
 pn = never(page["L"], page["C"], page["h"])
 warm = page["C"] >= 0.004 and 25 <= page["h"] <= 115 and page["L"] > 0.5
 rows.append(f"page {page['hex']} ({page['share'] * 100:.0f} % of the screen, chroma {page['C']:.3f})")
-if (warm or pn) and not a.brand and page["C"] < 0.045:
+if (warm or pn) and not a.brand and not own_page and page["C"] < 0.045:
     fails.append(f"1 T1 page {page['hex']} is a warm tint (cream / beige). Use #FFFFFF or a pure grey (R = G = B).")
 # 1b tinted-grey cases (colour-system C1): light lean ≤ 0.005 toward a non-warm primary; dark lean ≤ 0.009
-if not a.brand and 0.004 <= page["C"] < 0.045 and not warm and not pn:
+if not a.brand and not own_page and 0.004 <= page["C"] < 0.045 and not warm and not pn:
     if page["L"] > 0.5:
         pr = [lch(hex2rgb(a.primary))[2]] if a.primary and a.primary.lower() != "none" else []
         if page["C"] > 0.005:
@@ -214,6 +223,13 @@ if not a.brand and 0.004 <= page["C"] < 0.045 and not warm and not pn:
             warns.append(f"1b T2 light page {page['hex']} leans to {page['h']:.0f}°, {hdiff(page['h'], pr[0]):.0f}° from the primary; a tint must lean toward the primary (± 40°)")
     elif page["C"] > 0.009:
         warns.append(f"1b T2 dark page {page['hex']} chroma {page['C']:.3f} > 0.009: that is a coloured page (C8), not a tinted grey")
+# 9 an existing app keeps its page (T1)
+if KEEP:
+    _pp = None if own_page else keep_check.page_problem(KEEP, page["hex"])
+    if _pp:
+        fails.append("9 T1 " + _pp)
+    else:
+        rows.append(f"page {page['hex']} is the app's own (Keep list)")
 # 2 never-list
 _prim = hex2rgb(a.primary) if a.primary and a.primary.lower() != "none" else None
 def _fade(i):
@@ -252,6 +268,8 @@ if not a.brand:
     seen = set()
     for d in doms[1:8] + clusters + (gfield["cl"] if gfield else []):
         nv = never(d["L"], d["C"], d["h"])
+        if nv and own(d):
+            continue
         if nv and d["share"] >= 0.015 and nv not in seen and _is_glow(d):
             rows.append(f"glow {d['hex']} on {d['share'] * 100:.1f} % = the primary fading into white: allowed")
             continue
@@ -268,6 +286,10 @@ content_h = lch(hex2rgb(a.content))[2] if a.content else None
 for c in clusters:   # flat art drawn in the declared content-true colour is art, not a UI fill
     if content_h is not None and hdiff(c["h"], content_h) <= 28:
         c["ui"] = False; c["content"] = True
+kept = [c for c in clusters if own(c)]   # the app's own colours are listed, never counted against it
+for c in kept:
+    rows.append(f"{c['family']:7s} {c['hex']} {c['share'] * 100:5.1f} %  the app's own colour (Keep list)")
+clusters = [c for c in clusters if c not in kept]
 ui = [c for c in clusters if c["ui"]]; art = [c for c in clusters if not c["ui"]]
 for c in clusters:
     rows.append(f"{c['family']:7s} {c['hex']} {c['share'] * 100:5.1f} %  {'UI fill' if c['ui'] else 'art / photo'}")
@@ -298,7 +320,7 @@ area = float(sum(c["share"] for c in clusters)) if not page["C"] >= 0.045 else f
 if gfield and not page["C"] >= 0.045:
     area += gfield["share"]
 rows.append(f"coloured area {area * 100:.1f} % (budget for {a.type}: {BUDGET[a.type] * 100:.0f} %)")
-if not a.photo and area > BUDGET[a.type]:
+if not a.photo and not KEEP and area > BUDGET[a.type]:
     warns.append(f"5 T2 coloured area {area * 100:.0f} % is over the {BUDGET[a.type] * 100:.0f} % budget for a {a.type} screen")
 # 7 floor: a monochrome app reads as a template — fail unless the profile says it is on purpose
 raw = sum(1 for i in range(n) if chrom[i] and not (page["C"] >= 0.045 and hdiff(_lab[flat_px[i]][1], page["h"]) <= 22)) / n

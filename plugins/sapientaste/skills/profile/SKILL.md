@@ -12,7 +12,7 @@ it with the code.
 ## Create it (when the file is missing)
 1. Fill every line of the template below from the brief and the code.
 2. Ask only what you cannot infer: ONE question at a time, each with a default. IF no answer → take the default.
-3. Defaults when nothing tells you otherwise: Appearance `light + dark` · Feel `2` · Motion `3` · Density `3` ·
+3. Defaults when nothing tells you otherwise: Appearance `light + dark` (an existing app: only the themes it has) · Feel `2` · Motion `3` · Density `3` ·
    Spacing grid `4 / 8 / 16 / 24`.
 4. Leave `Colour scheme` and `Art swatches` to `sapientaste:color`; leave `Visual style` (and `Product style` for a
    shopping, grocery, food or catalogue app) to `sapientaste:assets`; leave `Signature interaction` and `Structure` to
@@ -25,6 +25,12 @@ it with the code.
 - Style family: <one of: quiet-minimal, pro-data, warm-illustrated, playful-gamified, editorial-photo, marketplace-dense, premium-dark, cinematic-content, atmospheric-gradient>
 - Mood: <1–2 of: calm, minimal, premium, pro-tool, clinical, editorial, friendly, playful, cozy, bold, sporty>
 - Platform: SwiftUI | Expo / React Native            - Appearance: light + dark | light | dark
+## Keep (an app that already exists; the full list is `.sapientaste/keep.json`)
+- Status: existing | new
+- Look: <theme> · page <hex> · main colour <hex> · <other colours> · font <name>
+- Navigation: <tabs, special buttons>
+- Features per screen: <screen: every control, number and tool>
+- Agreed changes: <item → new value ("their words", date)> | none
 ## Dials (1–5)
 - Feel: 2   (1 calm, quiet · 5 playful, loud)
 - Motion: 3 (1 almost none · 5 expressive)
@@ -73,6 +79,7 @@ WHEN the person changes a decision (colour, style, a dial, a reference) → upda
 one line under `Decisions` with the date and their words.
 
 ## Checks (all must be yes)
+0. T1 · Does the `Keep` block match `.sapientaste/keep.json`, with an "Agreed changes" line for every item that changed?
 1. T1 · Does `.sapientaste/profile.md` exist with every template line filled (no `<…>` left)?
 2. T1 · Is `Category` one of the 17 listed values and `Style family` one of the 9 listed values?
 3. T1 · Does the `Colour scheme:` line name a source for the primary (and the secondary, if any)?

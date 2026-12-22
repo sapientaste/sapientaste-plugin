@@ -21,6 +21,8 @@ Do the steps in order.
 ### Step 2 — Find the code.
 1. Search the project for the visible strings on the capture (titles, button labels). Open the view file(s).
 2. Read `.sapientaste/profile.md`. IF it is missing → create it with `sapientaste:profile`.
+3. Read `.sapientaste/keep.json`. IF it is missing → write it (`sapientaste:brief` step 1b). The app's theme, colours, font,
+   navigation and features stay; ask before changing any of them.
 
 ### Step 3 — Measure ("before"), with numbers.
 From the code and the capture, write:
@@ -40,7 +42,8 @@ From the code and the capture, write:
 
 ### Step 5 — Fix.
 Fix in the project's own tokens and shared components. Never a one-off value. Every interaction you touch →
-`sapientaste:animate`. Colours → rebuild the theme with `python3 $S/palette.py` (see `sapientaste:color`).
+`sapientaste:animate`. Colours → the app's own colours stay (Keep list); move a failing text colour to the nearest token the app already has.
+Then `python3 $S/keep_check.py check --screen <name> --has "<feature>=<where it is>|…" --capture <after.png>` → `RESULT: PASS`.
 
 ### Step 6 — Show it.
 1. Rebuild. Capture again with the same script: light and dark; add the largest text size only when the fix touches

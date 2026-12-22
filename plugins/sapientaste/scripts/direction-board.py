@@ -25,11 +25,20 @@ Free drawing: "art": "<svg elements>" (or "art": "idea-a.svg", a path next to bo
 SVG in the 402 × 874 frame, clipped to the phone, under the blocks. Use it when the blocks cannot show the layout
 (full-bleed picture, floating card, badge, object). Give ids a prefix per idea (a-, b-, c-); "clock": "#FFFFFF" sets the
 status-bar colour over dark art.
+The app that already exists (T1): the board reads .sapientaste/keep.json (keep_check.py). On an existing app every
+direction keeps the app's own theme, page and main colour, or the board is refused with the question to ask first.
+Every kept feature is TAGGED on the thing that draws it: in `art`, data-keep="price scale" on its element or group; in
+`blocks`, "keep": "price scale" on the block; the tab bar = "navigation"; several in one = "a|b". `screen` names the Keep
+list screen. A direction that moves or drops a feature lists it in "asks": ["spread"]: the board prints "Needs your yes"
+under that frame. A missing tag refuses the board (Dec 2026: an agent forgot the tab bar in one frame and said it was there).
+No keep.json yet → the board is refused until you run `keep_check.py init` (existing app) or `keep_check.py new` (new app).
 Every colour you draw must have a source (what the person asked, their references, or a named reference app) — never
 a model default (terracotta/rust on cream, purple, pink, a colour argued from the app's name).
 Writes an SVG next to the PNG; the PNG is made with macOS Quick Look (qlmanage). Standard library only.
 """
 import base64, html, json, mimetypes, os, re, shutil, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import keep_check
 
 W, H, R = 402, 874, 44            # phone frame in points
 M = 24                             # side margin
@@ -140,11 +149,87 @@ def phone(d, ox, oy, idx, base="."):
     return "".join(out)
 
 
+DRAWS = {"text", "rect", "circle", "ellipse", "path", "line", "polyline", "polygon", "image", "use"}
+
+
+def drawn(d, base):
+    """names of the kept features this direction really draws (a tag on an empty group does not count)"""
+    import xml.etree.ElementTree as ET
+    names = [n for b in d.get("blocks", []) for n in keep_check.split(b.get("keep"))]
+    s = art_svg(d, base, 0)
+    if s:
+        try:
+            root = ET.fromstring('<svg xmlns:xlink="http://www.w3.org/1999/xlink">' + s + "</svg>")
+        except ET.ParseError as e:
+            sys.exit(f"BOARD REFUSED: the art of {d['name']} is not valid SVG ({e}).")
+        for el in root.iter():
+            if el.get("data-keep") and any(x.tag.rsplit("}", 1)[-1] in DRAWS for x in el.iter()):
+                names += keep_check.split(el.get("data-keep"))
+    return {keep_check.norm(n) for n in names}
+
+
+def feature_gate(k, dirs, base, screen):
+    sc = keep_check.norm(screen)
+    name = next((n for n in k.get("screens") or {} if sc and (keep_check.norm(n) in sc or sc in keep_check.norm(n))), None)
+    if not screen:
+        sys.exit(f'BOARD REFUSED: name the screen ("screen" in board.json). Keep list: {", ".join(k.get("screens") or {})}.')
+    if not name:
+        print(f'note: "{screen}" is not on the Keep list ({", ".join(k.get("screens") or {})}): drawn as a new screen, features not checked.')
+        return
+    want = [f for f in k["screens"][name] if keep_check.allowed(k, f"feature:{name}/{f}") is None]
+    if [n for n in k.get("nav") or [] if not keep_check.norm(n).startswith("none")] and keep_check.allowed(k, "nav") is None:
+        want.append("navigation")
+    bad = []
+    for d in dirs:
+        have = drawn(d, base) | {keep_check.norm(a) for a in d.get("asks") or []}
+        gone = [f for f in want if keep_check.norm(f) not in have]
+        if gone:
+            bad.append(f"{d['name']}: not drawn: " + " · ".join(gone))
+    if bad:
+        sys.exit("BOARD REFUSED: features of the app are missing.\n  - " + "\n  - ".join(bad) +
+                 '\nDraw each one and tag it (data-keep="<name>" in art, "keep" on a block), or, when the idea is to move or drop it, '
+                 'list it in that direction\'s "asks".')
+
+
+def keep_gate(dirs, base):
+    """T1: an existing app is never drawn in another theme, page or main colour without the person's yes."""
+    path, k = keep_check.find(base, os.getcwd())
+    if not k:
+        sys.exit("BOARD REFUSED: say first whether this app already exists.\n"
+                 "  It has screens, a theme file, a site or a screenshot of its own → keep_check.py init … (its look and features)\n"
+                 "  It is a brand-new app → keep_check.py new --app \"<name>\"")
+    if not keep_check.existing(k):
+        return None
+    bad = []
+    for d in dirs:
+        c = d.get("colors") or {}
+        page = c.get("page") or "#FFFFFF"          # the frame's default page is white: that is a colour choice too
+        pr = keep_check.page_problem(k, page)
+        if pr:
+            bad.append(f"{d['name']}: {pr}")
+        # the accent and button carry the app's main colour; a neutral button (black / white) is not a new brand colour
+        for role in ("accent", "button"):
+            v = c.get(role)
+            if v and keep_check.HEX.match(v) and keep_check.hue(v)[0] >= 0.04 and not keep_check.in_brand(k, v):
+                bad.append(f"{d['name']}: {role} {v} is not one of the app's colours. " + (keep_check.primary_problem(k, v) or ""))
+    if bad:
+        sys.exit(f"BOARD REFUSED: it changes the brand on the Keep list ({path}) and the person has not said yes.\n  - "
+                 + "\n  - ".join(bad) + "\nDraw it in the app's own colours, or ask, then record the answer with `keep_check.py allow`.")
+    return k
+
+
 def main():
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
         print(__doc__); sys.exit(0 if len(sys.argv) > 1 else 2)
     spec = json.load(open(sys.argv[1])); dirs = spec["directions"][:4]; base = os.path.dirname(os.path.abspath(sys.argv[1]))
     png = sys.argv[2] if len(sys.argv) > 2 else os.path.splitext(sys.argv[1])[0] + ".png"
+    keep = keep_gate(dirs, base)
+    if keep:
+        feature_gate(keep, dirs, base, str(spec.get("screen") or ""))
+        for d in dirs:
+            if d.get("asks"):
+                a = ", ".join(d["asks"])
+                d["swatches"] = list(d.get("swatches", [])) + [["", "Needs your yes: " + (a if len(a) < 40 else f"moves {len(d['asks'])} features"), ""]]
     G, top = 48, 96; sw_h = 34 * max(len(d.get("swatches", [])) for d in dirs) + 24
     BW, BH = len(dirs) * W + (len(dirs) + 1) * G, top + H + sw_h + 24
     SQ = max(BW, BH); dx, dy = (SQ - BW) / 2, (SQ - BH) / 2      # Quick Look renders a square: centre the board in one
@@ -170,6 +255,14 @@ def main():
     if r.returncode == 0 and os.path.exists(made):
         # crop the square back to the board, so the frames fill the picture the person sees
         subprocess.run(["sips", "-c", str(int(BH * scale)), str(int(BW * scale)), made], capture_output=True)
+        # free drawings (`art`) can paint any page: measure each finished frame before the picture may be shown
+        if keep:
+            for i, d in enumerate(dirs):
+                x0, y0 = (G + i * (W + G)) * scale, top * scale
+                pg = keep_check.measure(made, box=(x0 + 8, y0 + 8, x0 + W * scale - 8, y0 + H * scale - 8))[0][0]
+                pr = None if keep_check.in_brand(keep, pg) else keep_check.page_problem(keep, pg)
+                if pr:
+                    sys.exit(f"BOARD REFUSED: {d['name']} is drawn on another background: {pr}")
         shutil.move(made, png); print(png)
     else:
         print(svg + "  (no PNG: qlmanage unavailable — open the SVG in any viewer)")

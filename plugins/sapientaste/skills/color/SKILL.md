@@ -16,6 +16,15 @@ Full rules and measured tables: `get_craft colour-system` (read it once per proj
 - **secondary** = the ONE second hue. Tags, highlights, hero blocks, charts and art only. Never the main button, never text.
 - **never-list** = purple / violet, indigo, pink, cream / ivory / beige / sand / peach / skin tones, terracotta / rust / clay.
 
+## An app that already exists (T1, before the 5 rules)
+IF `.sapientaste/keep.json` says `existing` → its page, surfaces, main colour, meaning colours and theme (light / dark) stay
+exactly as they are. `palette.py` prints them unchanged and refuses another main colour; `colour_check.py` accepts them and
+fails a different page. The 5 rules below are for a NEW app and for a colour you ADD.
+WANT to change one? ASK FIRST, with both values: "Your main colour is blue #5E7BF0. Keep it (recommended), or change it to
+#165BE1?" No answer = keep. A yes → `python3 $S/keep_check.py allow colour.primary --to "#165BE1" --words "<their words>"`.
+IF there is no keep.json → write it first (`sapientaste:brief` step 1b). Never choose a colour before that.
+CHECK: 0 changed theme colours without an `allowed` line in keep.json.
+
 ## The 5 rules that must pass (T1)
 1. Page and surfaces are pure neutrals: light `#FFFFFF` + `#F5F5F5`; dark `#000000` + `#1C1C1C`. Never cream / beige.
    A slight tint is allowed only in 4 cases (`get_craft colour-system` C1 "Tinted greys"): inside art and photos; a
@@ -42,6 +51,7 @@ Example: marketplace-dense says scheme C with radius-12 buttons; this skill says
 scheme A + pills and write the line.
 
 ## Procedure (do every step, in order)
+0. `python3 $S/keep_check.py show`. An existing app → skip steps 2–5: its colours are the scheme and its theme file stays. Go to step 6.
 1. Read `.sapientaste/profile.md`. IF it has a `Colour scheme:` line → use those colours and go to step 7.
 2. Find the source of the primary. Take the FIRST that exists:
    - a. The person named a colour, a brand or an app → use exactly that. Add `--brand` in step 4.

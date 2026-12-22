@@ -17,6 +17,16 @@ for f in $files; do
     *Theme*|*theme*|*Tokens*|*tokens*|*Colors*|*colors*|*Assets.xcassets*) tok=1 ;; *) tok=0 ;;
   esac
   hits=''
+  # Keep list (T1): the theme file of an existing app must still hold the app's own page and main colour.
+  keep="${CLAUDE_PROJECT_DIR:-$PWD}/.sapientaste/keep.json"
+  if [ $tok = 1 ] && [ -f "$keep" ] && ! grep -q '"kind": *"new"' "$keep" && grep -qiE '(#|0x)[0-9a-f]{6}' "$f"; then
+    for role in page primary; do
+      own=$(sed -n '/"colour/,/}/p' "$keep" | sed -n "s/.*\"$role\": *\"#\([0-9A-Fa-f]\{6\}\)\".*/\1/p" | head -1)
+      [ -z "$own" ] && continue
+      grep -q "\"colour.$role\"" "$keep" && continue   # the person said yes to changing it
+      grep -qi "$own" "$f" || hits="$hits\\n  - T1 BRAND: the app's own $role colour #$own is gone from its theme file. Put it back, or ask the person first (keep is the default) and record the yes with keep_check.py allow"
+    done
+  fi
   add() { n=$(grep -n -E "$1" "$f" 2>/dev/null | cut -d: -f1 | head -6 | tr '\n' ',' | sed 's/,$//'); [ -n "$n" ] && hits="$hits\\n  - $2 (lines $n)"; }
   case "$f" in
     *.swift)
