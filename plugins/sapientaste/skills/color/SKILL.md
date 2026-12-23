@@ -5,7 +5,7 @@ description: Choose and place every colour of an app the way top apps do — pur
 
 # Sapientaste · color
 
-Uses the `sapientaste` MCP tools and two plugin scripts. `$S` below means `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"`.
+Uses the `sapientaste` MCP tools and two plugin scripts. `$S` below means `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"` (both empty: the `scripts` folder two levels above this file).
 Full rules and measured tables: `get_craft colour-system` (read it once per project, before step 2).
 
 ## Words (one meaning each)
@@ -29,11 +29,14 @@ CHECK: 0 changed theme colours without an `allowed` line in keep.json.
 1. Page and surfaces are pure neutrals: light `#FFFFFF` + `#F5F5F5`; dark `#000000` + `#1A1A1A`. Never cream / beige.
    A slight tint is allowed only in 4 cases (`get_craft colour-system` C1 "Tinted greys"): inside art and photos; a
    light lean toward a non-warm primary (chroma ≤ 0.005, hue ± 40°); dark surfaces (chroma ≤ 0.009); the person asks.
-2. No never-list colour in the UI or in the art, unless the person asked for it or it is their existing brand.
+2. No never-list colour in the interface (page, cards, buttons, chips, text), unless the person asked for it or it is their existing brand.
 3. One primary. At most one secondary. Count the hue families of all fills: 0, 1 or 2.
 4. The secondary is the primary's complement (the opposite hue). `palette.py` picks it.
-5. Art uses the same colours: primary, secondary, their shades, white, grey, ink — plus at most ONE content-true colour
-   that stays inside the art (leaf green for a plant, skin for a portrait).
+5. Pictures of real things use their true colours, as many as the subject has, each with a light and a dark step: also
+   the ones the interface may not use. They stay inside the picture. Abstract art, patterns, icons and mascots use the
+   primary, the secondary, their shades, white, grey and ink. Check the screen with `--art-box left,top,right,bottom` (points).
+   The primary: try the hero's SUBJECT first: the thing the app is about, not a wall, tile, cloth or prop you added around it. Never invent scenery to earn a colour.
+   No colour in the subject passes → the category row.
 
 ## Priority (when two sources disagree)
 WHEN two sources give a different colour scheme, colour value or main-button shape → DO take the higher row:

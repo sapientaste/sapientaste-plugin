@@ -5,7 +5,7 @@ description: Fix what is on screen right now — screenshot the app running in t
 
 # Sapientaste · screen ("fix what's on screen")
 
-Uses the `sapientaste` MCP tools and the plugin scripts. `$S` below means `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"`.
+Uses the `sapientaste` MCP tools and the plugin scripts. `$S` below means `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"` (both empty: the `scripts` folder two levels above this file).
 Do the steps in order.
 
 ## Procedure
@@ -22,7 +22,7 @@ Do the steps in order.
 1. Search the project for the visible strings on the capture (titles, button labels). Open the view file(s).
 2. Read `.sapientaste/profile.md`. IF it is missing → create it with `sapientaste:profile`.
 3. Read `.sapientaste/keep.json`. IF it is missing → write it (`sapientaste:brief` step 1b). The app's theme, colours, font,
-   navigation and features stay; ask before changing any of them.
+   navigation, features and what each control does stay; ask before changing any of them.
 
 ### Step 3 — Measure ("before"), with numbers.
 From the code and the capture, write:
@@ -43,7 +43,7 @@ From the code and the capture, write:
 ### Step 5 — Fix.
 Fix in the project's own tokens and shared components. Never a one-off value. Every interaction you touch →
 `sapientaste:animate`. Colours → the app's own colours stay (Keep list); move a failing text colour to the nearest token the app already has.
-Then `python3 $S/keep_check.py check --screen <name> --has "<feature>=<where it is>|…" --capture <after.png>` → `RESULT: PASS`.
+Then `python3 $S/keep_check.py check --screen <name> --has "<feature>=<where it is>|…" --capture <after.png> --tried "<control>=<before.png>><after.png>"` (one per control you touched or moved, tapped in the running app) → `RESULT: PASS`.
 
 ### Step 6 — Show it.
 1. Rebuild. Capture again with the same script: light and dark; add the largest text size only when the fix touches

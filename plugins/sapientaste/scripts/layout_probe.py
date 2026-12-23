@@ -66,6 +66,27 @@ for y in range(int(H * 0.3), int(H * 0.9), SCALE):
 if counts:
     page = max(counts.values(), key=lambda v: v[0])[1]
 
+def sheet():
+    """a sheet near the screen's edges covers the lower part of the page → its own colour, else None. Buttons on it sit on the
+    sheet, not on the dimmed page around it."""
+    s = px[int(H * 0.72)][14 * SCALE]
+    if dist(s, page) < 12:
+        return None
+    for x in (14 * SCALE, W - 1 - 14 * SCALE):
+        y = int(H * 0.72)
+        if dist(px[y][x], s) > 6:
+            return None
+        up = down = y
+        while up > 0 and dist(px[up - 1][x], s) <= 6:
+            up -= 1
+        while down < H - 1 and dist(px[down + 1][x], s) <= 6:
+            down += 1
+        if down - up < 150 * SCALE or H - down > 48 * SCALE:       # 48 = the sheet's round lower corner
+            return None
+    return s
+
+
+page = sheet() or page
 res = {"image": os.path.basename(a.image), "page": "#%02X%02X%02X" % tuple(page), "checks": []}
 ok_all = True
 
@@ -129,6 +150,11 @@ for (fy0, fy1, fill) in bars:
     if not (36 * SCALE <= h <= 120 * SCALE) or t <= y0:  # t ≤ y0: the dimmed backdrop above a sheet, not a bar
         continue
     mid = (t + b) // 2
+    # a bar has a straight top edge; the crest of a wave or a hill behind the page does not
+    e = int(1.5 * SCALE)
+    cols = range(int(W * 0.2), int(W * 0.8), 4 * SCALE)
+    if sum(1 for x in cols if dist(px[t + e][x], fill) < 30 <= dist(px[t - e][x], fill)) < 0.8 * len(cols):
+        continue
     left = next((x for x in range(W) if dist(px[mid][x], page) > 40), None)
     if left is None:
         continue

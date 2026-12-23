@@ -5,7 +5,7 @@ description: Improve an EXISTING app screen that looks AI-made, generic, flat or
 
 # Sapientaste · deslop
 
-Uses the `sapientaste` MCP tools and the plugin scripts. `$S` below means `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"`.
+Uses the `sapientaste` MCP tools and the plugin scripts. `$S` below means `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"` (both empty: the `scripts` folder two levels above this file).
 Every claim needs a number measured before and after. Do the steps in order.
 
 ## Words
@@ -44,7 +44,8 @@ in ONE line after the result, with the exact reason (`sapientaste:setup` §"Afte
 0. IF `.sapientaste/brief.md` does not exist → run `sapientaste:brief` first (silent brief, ≤ 3 questions). IF it
    exists → read it and never ask what it already answers.
 0b. The Keep list (T1). deslop always works on an app that EXISTS. IF `.sapientaste/keep.json` is missing → write it now
-   (`sapientaste:brief` step 1b: theme, page, main colour, meaning colours, font, navigation, every feature of the screen).
+   (`sapientaste:brief` step 1b: theme, page, main colour, meaning colours, font, navigation, every feature of the screen
+   and what each control does; only a picture → ask Q-G).
    Nothing on it changes without the person's yes, in every mode.
 1. Read the profile. IF it is missing → create it with `sapientaste:profile`.
 2. IF the person points at the running app and not at a file → run `sapientaste:screen` step 1 and step 2 to capture
@@ -179,7 +180,8 @@ Bad = "restyled the whole screen" (one step, no before → after, nothing tried 
 3. T1 · Was every fix made in the tokens or a shared component (0 one-off values)?
 4. T1 · Did `sapientaste:check` pass every T1 row?
 5. T1 · In `polish` mode: is the app's brand colour unchanged, and are the layout, blocks and theme the original's?
-5a. T1 · In every mode: does `keep_check.py check --screen <name> --has "…" --capture <after.png>` print `RESULT: PASS`?
+5a. T1 · In every mode: does `keep_check.py check --screen <name> --has "…" --capture <after.png> --tried "<control>=<before.png>><after.png>"`
+   (one per control, tapped in the running app) print `RESULT: PASS`?
 5b. T1 · Is every `creative:` line from step 4a still true on the "after" capture (0 swapped for a default)?
 6. T2 · Were 3–4 references read in full, and are they named in the report?
 7. T1 · For a vague request ("looks AI-generated, fix it"): was exactly 1 optional question asked, with 3–6 measured suggestions and "Fix all" first — and 0 questions when the person named the fixes?

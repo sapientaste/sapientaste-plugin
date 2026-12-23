@@ -1,11 +1,11 @@
 ---
 name: brief
-description: The first step of Sapientaste design work: before design, deslop, assets or animate, when someone asks to make, build, design, redesign, improve, polish, clean up or deslop an app or a screen — even from one sentence, even with only 1–3 reference images (image boards, screenshots, another app). It silently turns their words into a full working brief saved to .sapientaste/brief.md (what the app does and for whom, every screen's job, flows, their references measured, the must-haves they did not mention, motion moments, picture slots, the closest real-app references — every line with its source), asks at most 3 simple questions with defaults, then hands over to the right skill and builds ONE key screen first. Covers paywall, checkout, onboarding, setup, quota, credits, limit, offline, failed payment, restore, empty list, loading, progress, quantity, tip and top-up screens too (get_craft states-and-flows: UX only, never layout).
+description: The first step of Sapientaste design work, before design, deslop, assets or animate, when someone asks to make, build, design, redesign, improve, polish, clean up or deslop an app or a screen — even from one sentence, even with only 1–3 reference images (image boards, screenshots, another app). It silently turns their words into a full working brief saved to .sapientaste/brief.md (what the app does and for whom, every screen's job, flows, their references measured, the must-haves they did not mention, motion moments, picture slots, the closest real-app references — every line with its source), asks at most 3 simple questions with defaults, then hands over to the right skill and builds ONE key screen first. Covers paywall, checkout, onboarding, setup, quota, credits, limit, offline, failed payment, restore, empty list, loading, progress, quantity, tip and top-up screens too (get_craft states-and-flows, UX only, never layout).
 ---
 
 # Sapientaste · brief (runs before every design job)
 
-Uses the `sapientaste` MCP tools and the plugin scripts. `$S` below means `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"`.
+Uses the `sapientaste` MCP tools and the plugin scripts. `$S` below means `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"` (both empty: the `scripts` folder two levels above this file).
 Do the steps in order. The person sees only the questions (step 10) and one line saying the brief is saved.
 
 ## Words (one meaning each)
@@ -57,17 +57,23 @@ screenshot of THEIR app · they name a live app, site or store page of theirs ·
   1. `python3 $S/keep_check.py read <their screenshot>` measures the theme, the page and the strongest colours.
   2. List what the screen DOES: every control, number, tool, tab and setting a person can see or tap, one name each.
      Look twice; scales, indicators, timeframes, badges, steppers and centre tab buttons are the ones that get lost.
+     Then one line per thing a person can tap or drag: what HAPPENS ("tap hides or shows the Sell,
+     lot and Buy row"). Read its action in the code. Only a picture → your best guess, marked `(guess)`: it becomes Q-G.
   3. `python3 $S/keep_check.py init --app "<name>" --theme <light|dark|"light + dark"> --page "#HEX" --primary "#HEX"
      --colour surface=#HEX [--colour buy=#HEX …] --font "<font>" --nav "Home|Chart|Trade (centre)|Chat|More"
      --token-file <path> --screen "Chart=price scale|indicators|sell and buy buttons with live prices|…"` (one
-     `--screen` per screen in the job).
+     `--screen` per screen in the job) `--label "LIVE=#FFFFFF on #D2574E"` (one per coloured fill with text or an icon
+     on it: badge, price tag, Buy / Sell, centre tab button). A white label is part of the brand; it stays white.
+     `--does "Chart/quick trade button=tap hides or shows the Sell, lot and Buy row (code)"` (one per control and per
+     moving thing; the end says where you know it from: `(code)`, `(they said)` or `(guess)`; `--does none` = a screen
+     with nothing to tap).
   Never write keep.json by hand: a file in another shape blocks every later script. No scripts in this client → write the same list under `## Keep` in `.sapientaste/profile.md`.
 - NEW → `python3 $S/keep_check.py new --app "<name>"`.
 - IF unsure → it exists. Look for the theme file and ask Q-0.
 Everything on the Keep list stays exactly as it is until the person says yes to changing that item. Our colour rules
 (white pages, one primary, never-list, calm budget) are for NEW apps and for what we add; they never overrule this list.
 CHECK (T1): `.sapientaste/keep.json` exists before step 11, and for an existing app it names the theme, the page, the main
-colour, the navigation and every feature of each screen in the job.
+colour, the navigation, every feature of each screen in the job, and what each control does.
 EXAMPLE: bad (a real complaint) = a dark navy trading app came back white, in another blue, without its indicators and
 price scale. Good = the same navy, the same blue, every tool still there; only spacing, hierarchy and type got better.
 
@@ -83,6 +89,8 @@ fitness experience` (no source, no job).
 2. Add the screens in the `Also key` column of the category table in `sapientaste:design` step 2 (shopping → basket
    and empty basket; finance → add / transfer; …). Tag them `[must-have list]`.
 3. One line per screen: `<screen> — job: <what the person opens it for and the question it answers>`.
+3b. For the key screen: `get_craft use-plan` section 1 → the six real moments, one line each, under `## Moments`, tagged `[must-have list]`:
+   `<where, what happened> → asks → needs → does → sees`. Moments 4 (real life differs) and 5 (cannot do it now) are about THIS subject.
 4. Flows: one line per flow, screens joined by `→`, ≤ 3 steps before the core job (`Welcome → pick goal → Home`).
    Directly under EACH flow line, one `States:` line from the guide (call `get_craft` with `name: "states-and-flows"`,
    no section → the whole guide), with only the sections that
@@ -156,6 +164,7 @@ Write `.sapientaste/brief.md` with exactly these headings, in this order (create
 # Brief · <app name> · <date>
 ## App            (core job, audience, stack)
 ## Screens        (one line per screen: name — job)
+## Moments        (the key screen: six real moments, then the 5–8 things a person can do there)
 ## Flows
 ## Their references
 ## Must-haves     (per screen)
@@ -170,11 +179,13 @@ CHECK (T1): this command prints `0`:
 `grep -vE '^\s*(#|$|```)' .sapientaste/brief.md | grep -vcE '\[(user|their reference|must-have list|library ref)\]'`
 
 ### Step 10 — Ask at most 3 questions.
-1. Pick up to 3 from this closed list, in this order, and only the ones the brief could not answer. Q-0 (their brand)
-   and Q-F (illustration method) are asked whenever their condition holds and do NOT count toward the 3:
+1. Pick up to 3 from this closed list, in this order, and only the ones the brief could not answer. Q-0 (their brand),
+   Q-P (their pictures), Q-G (what their buttons do) and Q-F (illustration method) are asked whenever their condition holds and do NOT count toward the 3:
    | Id | Ask only when | Question (simple words) | Default |
    |---|---|---|---|
    | Q-0 | step 1b says the app EXISTS and the job is a redesign, refresh, new theme, new directions or new screens (never for a small fix: there you just keep everything) | "Your app is <dark navy #171A26> with <blue #5E7BF0>, and this screen has <n> features. I'll keep all of that and improve the rest. Keep it (recommended), or change something?" | keep everything on the Keep list |
+   | Q-G | step 1b holds a `(guess)`: you only have a picture, no code (never when the code is there) | "I only have a picture, so I can't see what these do. My guess: lightning = hides the Sell / Buy row · arrows = opens a new order. Is that right?" All of them in ONE question, skip what every app has (back, close, search) | your guesses, and you say in the final message which ones you guessed |
+   | Q-P | a new app or key screen, and they gave no picture | "Do you have 1–3 screenshots of apps whose look you love? Drop them in and I will follow their style. Or skip, and I use real apps from my library." | skip: the library, `get_craft picture-homes` |
    | Q-A | the core job is unclear | "What is the ONE thing people come to this app for?" | the job in step 2, from their words |
    | Q-B | `Audience: not given` | "Who is it for?" | the audience of the closest library references |
    | Q-C | 2+ screens could come first | "Which screen should I make first?" | Home (onboarding-only job: its first step) |
@@ -183,15 +194,17 @@ CHECK (T1): this command prints `0`:
    | Q-E | they gave a reference with colours | "Keep the colours from your picture, or let me pick from real apps?" | keep theirs (a never-list colour such as purple or cream also gets the one push-back line) |
 2. Ask one at a time with the client's question tool if it has one; else all in one short list. Each question shows its
    default ("If you skip this, I'll use …").
-3. Never ask about installs, tools, settings, simulators, Bold Text, image-tool accounts, fonts or hex values here (Q-F is the only picture question).
+3. Never ask about installs, tools, settings, simulators, Bold Text, image-tool accounts, fonts or hex values here (Q-P and Q-F are the only picture questions).
 4. Write each answer under `## Questions` as `<id>: <answer> [user]`. IF the person does not answer, or says "go
-   ahead" → take the default and write `<id>: default <value>` with the default's own tag (Q-A `[user]`, Q-0 `[user]`, Q-B and Q-C
+   ahead" → take the default and write `<id>: default <value>` with the default's own tag (Q-A `[user]`, Q-0 `[user]`, Q-B, Q-P and Q-C
    `[library ref]`, Q-D `[must-have list]`, Q-E `[their reference]`, Q-F `[must-have list]`), and say in one line which defaults you took.
 5. Q-0 answered "change <item>" → record it before drawing: `python3 $S/keep_check.py allow colour.page --to "#FFFFFF"
-   --words "<what they typed>"` (items: theme · font · nav · colour.<name> · feature:<screen>/<feature>). Only that item is
+   --words "<what they typed>"` (items: theme · font · nav · colour.<name> · feature:<screen>/<feature> · behaviour:<screen>/<name>). Only that item is
    free now; everything else on the list stays. "Redesign it", "make it better" or "make it modern" is NOT a yes to new
    colours, another theme or fewer features.
-CHECK: ≤ 3 questions (Q-0 and Q-F not counted); each has a default; 0 questions about installs or settings.
+6. Q-G answered → `python3 $S/keep_check.py does "<screen>/<name>=<what happens>" --words "<what they typed>"` for each one
+   they corrected or confirmed; no reply → `keep_check.py does --no-answer`.
+CHECK: ≤ 3 questions (Q-0, Q-P, Q-G and Q-F not counted); each has a default; 0 questions about installs or settings.
 
 ### Step 11 — Route and build ONE key screen.
 | The request | Next skill |
@@ -237,4 +250,5 @@ Bad: `Users love a calm green aesthetic` (no source → deleted).
 5. T1 · Were ≤ 3 questions asked, each with a default, and 0 about installs, tools or settings?
 6. T1 · Was the brief kept out of the chat (one line only)?
 7. T2 · Did the routed skill start from the brief and build ONE key screen first?
-8. T1 · Does `.sapientaste/keep.json` exist (step 1b), and was Q-0 asked when its condition held?
+8. T1 · Does `.sapientaste/keep.json` exist (step 1b), with a line for what each control does, and were
+   Q-0 and Q-G asked when their condition held?

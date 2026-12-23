@@ -64,7 +64,8 @@ CHECK: 0 offers before the first design was shown; ≤ 1 offer per project; ever
 
 **Flat-mascot depth.** WHEN a flat mascot or
 character gets depth → DO exactly: 2 cel-shadow tones (mid + deep, each = body − the body shifted toward the light,
-cut with skia-pathops DIFFERENCE, kept inside the body) + 1 soft ground shadow. NEVER white gloss, glint, rim light or
+cut with skia-pathops DIFFERENCE, kept inside the body) + 1 soft ground shadow — only when the person asks for depth: the owner's newer
+rule is that mascots are flat, with no shadow. Objects and scenes follow `get_craft drawn-art` "Drawing a hero in code". NEVER white gloss, glint, rim light or
 bounce light (they read as AI glow). Sparks / action marks = ONE even radial burst from the hand or the source, at
 equal angles (e.g. 3 dashes at −125°, −85°, −45°, r 15 → 24 pt), growing out of it — never a stray dash at another
 angle. CHECK: 0 white highlight layers; 2 shadow tones; every spark on the same radial pattern.
@@ -144,9 +145,10 @@ cut-out with sticker outline · 3D object or cluster · photo (full-bleed with s
 or UI mock. Each recipe gives measured size, position, gaps, colour strength, outline, shadow and edge rules.
 ONE style per slot group (§1b step 4: product, concept): one outline rule and one shading rule each, one palette for all. **Art colours (T1):** only the `art swatches`
 line in the profile (printed by `palette.py`: primary, its shade and tint, secondary, its shade, white, one grey, ink)
-plus at most ONE content-true colour that the subject needs (leaf green, skin in a portrait, a product's own colour).
+for abstract art, patterns, icons and mascots. A picture of a real thing (food, sand, wood, an animal, a place) uses its true
+colours, as many as it has, each with a light and a dark step, inside the picture only.
 Objects with no natural colour (pots, furniture, devices, clouds, grounds, shadows) take the primary, the secondary or
-a grey — never beige, sand, cream, brown, purple or pink. Main shapes are clear colours (chroma ≥ 0.12), not washed out.
+a grey, not beige or cream by habit, never purple or pink. Main shapes are clear colours, not washed out.
 Exception: `product cut-out` packshots keep each product's own colours (red passata, yellow pasta) and count as
 product photos in the colour budget; only their label band uses the primary.
 

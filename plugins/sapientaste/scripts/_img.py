@@ -125,6 +125,21 @@ def load_rgb(path, width=None, box=None):
     return w, h, rows
 
 
+BLANK = ("nothing is drawn yet: only the page colour and the clock. Wait until the first screen is there, LOOK at the picture, "
+         "take it again. If it lasts longer than a blink it is the launch screen: give that the app's own page colour.")
+
+
+def blank(path):
+    """True when a screenshot was taken before the app drew anything (the clock and the home bar do not count)."""
+    w, h, rows = load_rgb(path, width=200)
+    cells = [rows[y][x] for y in range(int(h * 0.085), int(h * 0.955)) for x in range(int(w * 0.12), int(w * 0.82))]
+    n = {}
+    for c in cells:
+        k = tuple(v // 6 for v in c); n[k] = n.get(k, 0) + 1
+    top = max(n, key=n.get); page = tuple(v * 6 + 3 for v in top)
+    return sum(1 for c in cells if sum(abs(p - q) for p, q in zip(c, page)) > 40) < 10
+
+
 def find_profile(*starts):
     """walk up from each start (a file or folder) to the nearest .sapientaste/profile.md; return its text or ''."""
     import os

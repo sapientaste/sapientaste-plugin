@@ -37,10 +37,19 @@ Have other design skills in Codex? Run this once, so Codex starts with Sapientas
 printf '\n%s\n' 'For any app screen, flow, animation or colour work, start with the sapientaste:brief skill and follow Sapientaste. Use another design skill only if I name it.' >> ~/.codex/AGENTS.md
 ```
 
-**Grok Build (the new name of Cursor) and any other agent**: add the MCP server `https://sapientaste.com/mcp` (HTTP) and sign in when asked. These get the design
-data; the commands and automatic checks come with Claude Code and Codex. Grok Build also loads the plugin from Claude
-Code. On-demand there is partial: `/sapientaste:mode on-demand` quiets the plugin's own nudges, but Grok Build does not
-pass the mode to the Sapientaste server, so the server's guidance stays as in auto.
+**Grok Build (the new name of Cursor)**, in the app: Customize › Plugins › Add Marketplace › Import GitHub Repo, paste
+`https://github.com/sapientaste/sapientaste-plugin` and add Sapientaste. Then sign in to it in Customize › MCPs and start a new chat. In the terminal:
+```
+grok plugin marketplace add sapientaste/sapientaste-plugin
+grok plugin install sapientaste --trust
+grok mcp login sapientaste
+```
+You get the same commands, checks and scripts as in Claude Code and Codex. The app and the terminal keep their plugins
+apart, so install it where you work. Added only our server before? Remove it in Customize › MCPs: the plugin brings its
+own. On-demand is partial there: `/sapientaste:mode on-demand` quiets the plugin's own nudges, but the app does not pass
+the mode to the Sapientaste server, so the server's guidance stays as in auto.
+
+**Any other agent**: add the MCP server `https://sapientaste.com/mcp` (HTTP) and sign in when asked. It gets the design data.
 
 ## What you get
 
@@ -78,6 +87,7 @@ saved one.
 ## Update
 Claude Code: `claude plugin marketplace update sapientaste && claude plugin update sapientaste@sapientaste`
 · Codex: `codex plugin marketplace upgrade sapientaste`
+· Grok Build: in the app uninstall it in Customize › Plugins and add it again; in the terminal `grok plugin marketplace update && grok plugin update sapientaste`
 
 ## Optional design kit (Mac)
 `sh scripts/setup-kit.sh --commands` inside the plugin prints the commands that add the free tools used for detailed
@@ -85,7 +95,7 @@ SVG art, colour checks and recordings (xcodegen, ffmpeg, resvg, potrace, svgo, a
 
 ## What this plugin runs and sends
 
-- **Hooks** (Claude Code and Codex): three plain shell scripts in `hooks/`, run at session start, on each message you
+- **Hooks** (Claude Code, Codex and Grok Build): three plain shell scripts in `hooks/`, run at session start, on each message you
   send and after each file edit. They only read your message or the edited file on your computer and add a short note
   for the agent. In on-demand mode only the session-start one runs, and it adds one line.
 - **Network**: the plugin contacts only sapientaste.com: the MCP server (`https://sapientaste.com/mcp`, your sign-in,

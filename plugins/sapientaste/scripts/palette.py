@@ -157,6 +157,28 @@ def fit_button(L, C, h):
         L -= 0.01
     return hexof(L, C, h), "#FFFFFF"
 
+def on_fill(fill, small=False):
+    """(fill, label) for text or an icon on ANY coloured fill: badge, tag, price tag, Buy / Sell, icon button, tab-bar centre
+    button, main button. WHITE on red, orange, green, teal, blue, violet; a fill too light for white is deepened, same hue,
+    only as far as needed (3:1 for icons and text >= 17 pt semibold, 4.5:1 for smaller text). Near-black only on yellow, lime
+    and pale mint. On light screens 19 of 20 measured apps put white on red, green or teal (2026-12-23)."""
+    L, C, h = oklch(fill)
+    if C < 0.04:                                                      # black, white, grey: whichever reads
+        return fill.upper(), label_on(fill) or "#FFFFFF"
+    if light_hue(L, h) and contrast("#111111", fill) >= 4.5:
+        return fill.upper(), "#111111"
+    out = fill.upper()
+    while L > 0.2 and contrast("#FFFFFF", out) < (4.5 if small else 3.0):
+        L -= 0.004; out = hexof(L, C, h)
+    if klass(out).startswith("never") and not klass(fill).startswith("never"):       # deepened into clay or pink: the nearest clean one
+        near = [(abs(dl) * 2 + dc + dh / 200, c) for dl in (0, -0.02, -0.04, -0.06, -0.08, -0.12) for dc in (0, 0.02, 0.04, 0.06, 0.08, 0.10)
+                for dh in (0, 2, 4, 8, 12) for c in (hexof(L + dl, C + dc, h + (dh if h < 25 else -dh)),)
+                if not klass(c).startswith("never") and contrast("#FFFFFF", c) >= (4.5 if small else 3.0)]
+        if not near and contrast("#111111", fill) >= 4.5:                              # a small tag on amber: white would need brown
+            return fill.upper(), "#111111"
+        out = min(near)[1] if near else out
+    return out, "#FFFFFF"
+
 NEUTRALS = {
     "pure": {"light": {"page": "#FFFFFF", "surface": "#F5F5F5", "surface2": "#E5E5E5", "hairline": "#E5E5E5",
                        "ink": "#1A1A1A", "ink2": "#434343", "ink3": "#575757"},
@@ -215,8 +237,8 @@ def build(primary, secondary, pair, neutral, brand, keep=None):
             out["fail"].append(f"primary {primary} is a neutral; use --primary none for a neutral-only app.")
         L, C, h = oklch(primary)
         fill, lab = fit_button(L, C, h)
-        if fill != primary.upper():
-            out["notes"].append(f"primary {primary} cannot carry a 4.5:1 label; button fill darkened to {fill}. Use {primary} only for large fills and art.")
+        if fill != primary.upper() and not keep:
+            out["notes"].append(f"primary {primary} is too light for a white label (3:1); button fill deepened to {fill}. Use {primary} only for large fills and art.")
         out["light"].update(primary=fill, onPrimary=lab, primaryTint=hexof(0.955, 0.03, h), primaryShade=hexof(max(0.2, oklch(fill)[0] - 0.12), C, h))
         # dark mode keeps the white-label fill (a lighter orange would need a black label: never)
         dfill = fill if lab == "#FFFFFF" else hexof(min(0.78, oklch(fill)[0] + 0.04), C * 0.92, h)
@@ -271,7 +293,12 @@ def build(primary, secondary, pair, neutral, brand, keep=None):
             own = own_theme(keep, mode)
             out[mode].update(own)
             if "primary" in own:
-                out[mode]["onPrimary"] = label_on(own["primary"]) or ("#FFFFFF" if contrast("#FFFFFF", own["primary"]) >= 3 else "#111111")
+                pf, lab = on_fill(own["primary"])
+                out[mode]["onPrimary"] = lab
+                if pf != own["primary"].upper():       # a hair deeper, under a label only: the brand colour itself stays
+                    out[mode]["primaryFill"] = pf
+                    out["notes"].append(f"{mode}: under a label or an icon use primaryFill {pf} (the same hue, just deep enough for "
+                                        f"white); {own['primary']} stays everywhere else. Text under 17 pt: `palette.py --on`.")
         for mode in ("light", "dark"):
             if mode not in live:
                 out["notes"].append(f"the app has no {mode} theme: do not add one unless the person asks (these {mode} values are not used).")
@@ -280,7 +307,7 @@ def build(primary, secondary, pair, neutral, brand, keep=None):
     for mode in (sorted(keep_check.themes(keep)) if keep else ("light", "dark")):
         t = out[mode]
         for a, b, need, what in ((t["ink"], t["page"], 7, "ink on page"), (t["ink2"], t["page"], 4.5, "ink2 on page"),
-                                 (t["ink3"], t["surface"], 4.5, "ink3 on surface"), (t["onPrimary"], t["primary"], 3.0, "label on primary (>= 17 pt semibold = large text)")):
+                                 (t["ink3"], t["surface"], 4.5, "ink3 on surface"), (t["onPrimary"], t.get("primaryFill", t["primary"]), 3.0, "label on primary (>= 17 pt semibold = large text)")):
             c = contrast(a, b)
             if c < need:   # on an existing app a weak pair is a question for the person, never a silent new colour
                 out["notes" if keep else "fail"].append(f"{mode}: {what} {c:.2f}:1 < {need}:1" + (" (their colours: tell the person and ask before changing it)" if keep else ""))
@@ -322,7 +349,18 @@ if __name__ == "__main__":
     ap.add_argument("--primary"); ap.add_argument("--secondary"); ap.add_argument("--pair", default="auto", choices=["auto", "none"])
     ap.add_argument("--neutral", default="pure", choices=["pure", "cool"]); ap.add_argument("--brand", action="store_true")
     ap.add_argument("--check"); ap.add_argument("--json", action="store_true")
+    ap.add_argument("--on", metavar="#HEX[,#HEX]", help="what goes on this fill: a badge, tag, price tag, Buy / Sell, icon button")
     a = ap.parse_args()
+    if a.on:
+        for f in [x.strip() for x in a.on.split(",") if x.strip()]:
+            if not keep_check.HEX.match(f):
+                ap.error(f"{f} is not a #RRGGBB colour")
+            for what, small in (("icon, or text >= 17 pt semibold", False), ("smaller text (LIVE, a price tag)", True)):
+                fill, lab = on_fill(f, small)
+                print(f"on {f.upper()}  {what:34s} label {lab} on {fill}  {contrast(lab, fill):.2f}:1" + ("" if fill == f.upper() else "  (deepened, same hue)"))
+        print("Light theme: never a near-black label on red, orange, green, teal, blue or violet. One pair per meaning: the same red "
+              "with the same label on the badge, the price tag and the button.")
+        sys.exit(0)
     if a.check:
         fills = [x.strip() for x in a.check.split(",") if x.strip()]
         _, keep = keep_check.find(os.getcwd())
@@ -338,14 +376,14 @@ if __name__ == "__main__":
         print("RESULT:", "FAIL — " + "; ".join(fail) if fail else "PASS")
         sys.exit(1 if fail else 0)
     if not a.primary:
-        ap.error("--primary #HEX | none, or --check")
+        ap.error("--primary #HEX | none, --check, or --on")
     _, keep = keep_check.find(os.getcwd())
     keep = keep if keep_check.existing(keep) else None
     out = build(a.primary, a.secondary, a.pair, a.neutral, a.brand, keep)
     if a.json:
         print(json.dumps(out, indent=1)); sys.exit(1 if out["fail"] else 0)
     print(f"scheme: {out['scheme']}" + (f" · pair: {out['pair']['angle']}° {out['pair']['relation']} — {out['pair']['how']}" if out.get("pair") else ""))
-    keys = ["page", "surface", "surface2", "hairline", "ink", "ink2", "ink3", "primary", "onPrimary", "primaryTint", "primaryShade",
+    keys = ["page", "surface", "surface2", "hairline", "ink", "ink2", "ink3", "primary", "primaryFill", "onPrimary", "primaryTint", "primaryShade",
             "secondary", "onSecondary", "secondaryTint", "secondaryShade", "success", "warning", "error"]
     print(f"{'token':16s}{'light':10s}{'dark':10s}")
     for k in keys:

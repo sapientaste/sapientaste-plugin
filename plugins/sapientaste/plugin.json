@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sapientaste",
-  "version": "0.6.8",
+  "version": "0.7.0",
   "description": "Design taste for AI-built mobile apps: design, deslop, motion, colour, assets and checks, backed by 231 real iOS apps (6,555 screens) and 1,203 real interactions.",
   "author": {
     "name": "Sapientaste",

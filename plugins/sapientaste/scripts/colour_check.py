@@ -115,11 +115,20 @@ ap = argparse.ArgumentParser(description="Does this screenshot follow the Sapien
 ap.add_argument("image"); ap.add_argument("--primary"); ap.add_argument("--secondary")
 ap.add_argument("--type", default="home", choices=sorted(BUDGET)); ap.add_argument("--brand", action="store_true")
 ap.add_argument("--photo", action="store_true")
+ap.add_argument("--art-box", help="left,top,right,bottom of the hero picture in points: left out of checks 2-5 (a picture is content, like a photo)")
 ap.add_argument("--content", help="the ONE content-true art colour from the profile (leaf green, skin in a portrait): exempt from checks 3 and 6")
 ap.add_argument("--mono-ok", action="store_true", help="the app is monochrome on purpose: skip the colour floor (check 7)")
 ap.add_argument("--profile", help="path to .sapientaste/profile.md (default: walk up from the image, then from the cwd)")
 a = ap.parse_args()
 W, Hh, rows_px = _img.load_rgb(a.image, width=201)
+def _hide_art(rows, w):   # --art-box: paint the hero picture in the page colour, so only the interface is judged
+    if not a.art_box:
+        return rows
+    k = w / 402.0; L, T, R, B = [float(v) * k for v in a.art_box.replace(" ", "").split(",")]
+    inside = lambda x, y: L <= x < R and T <= y < B
+    bg = Counter(tuple(p) for y, r in enumerate(rows) for x, p in enumerate(r) if not inside(x, y)).most_common(1)[0][0]
+    return [[bg if inside(x, y) else p for x, p in enumerate(r)] for y, r in enumerate(rows)]
+rows_px = _hide_art(rows_px, W)
 rows_px = rows_px[int(0.055 * Hh):]
 px = [[tuple(float(v) for v in p) for p in r] for r in rows_px]
 Hp, Wp = len(px), W
@@ -203,10 +212,13 @@ if not a.photo:
 fails, warns, rows = [], [], []
 _, KEEP = keep_check.find(a.image, os.path.dirname(os.path.dirname(os.path.abspath(a.profile))) if a.profile else None, os.getcwd())
 KEEP = KEEP if keep_check.existing(KEEP) else None
-own_page = bool(KEEP) and keep_check.in_brand(KEEP, page["hex"])
+if _img.blank(a.image):
+    print("FAIL blank: " + _img.BLANK + "\nRESULT: FAIL"); sys.exit(1)
+own_page = bool(KEEP) and keep_check.own_page(KEEP, page["hex"])
 def own(c):
     """one of the app's own colours (same colour, or a tint / shade of its hue)"""
-    return bool(KEEP) and (keep_check.in_brand(KEEP, c["hex"]) or (c["C"] >= 0.03 and keep_check.brand_hue(KEEP, c["h"])))
+    return bool(KEEP) and (keep_check.in_brand(KEEP, c["hex"]) or (c["C"] >= 0.03 and keep_check.brand_hue(KEEP, c["h"]))
+                           or (c["h"] < 45 and keep_check.brand_hue(KEEP, c["h"], 12)))      # its own red, very thin on white (a price zone); cream lies at 60-100
 # 1 page
 pn = never(page["L"], page["C"], page["h"])
 warm = page["C"] >= 0.004 and 25 <= page["h"] <= 115 and page["L"] > 0.5
@@ -325,7 +337,7 @@ if not a.photo and not KEEP and area > BUDGET[a.type]:
 # 7 floor: a monochrome app reads as a template — fail unless the profile says it is on purpose
 raw = sum(1 for i in range(n) if chrom[i] and not (page["C"] >= 0.045 and hdiff(_lab[flat_px[i]][1], page["h"]) <= 22)) / n
 prof_path, prof = (a.profile, open(a.profile, encoding="utf-8").read()) if a.profile else _img.find_profile(a.image, os.getcwd())
-mono = a.mono_ok or "monochrome on purpose" in prof.lower()
+mono = bool(a.art_box) or a.mono_ok or "monochrome on purpose" in prof.lower()
 if a.type in FLOOR_TYPES:
     rows.append(f"colour floor: {raw * 100:.2f} % of the screen is coloured (floor for {a.type}: 1 %)"
                 + (f"; monochrome on purpose ({'--mono-ok' if a.mono_ok else prof_path})" if mono else ""))
@@ -334,7 +346,7 @@ if a.type in FLOOR_TYPES:
                      "unfinished. Put the primary on the main action or the art (colour skill), or, if monochrome is a real "
                      "decision, write \"monochrome on purpose\" in .sapientaste/profile.md (or pass --mono-ok).")
 # 8 tint on grey (C14): pale tint (≥ 3 px thick at 400 px wide) with a flat light grey 3–5 px away
-TW, TH, trows = _img.load_rgb(a.image, width=400)
+TW, TH, trows = _img.load_rgb(a.image, width=400); trows = _hide_art(trows, TW)
 tp = [[tuple(float(v) for v in q) for q in r] for r in trows]
 _lc = {}
 def _tl(q):

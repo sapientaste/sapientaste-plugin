@@ -16,7 +16,7 @@ else
   [ -n "$latest" ] && mkdir -p "$HOME/.sapientaste" && printf '%s' "$latest" > "$cache"
 fi
 if [ -n "$latest" ] && [ -n "$mine" ] && [ "$latest" != "$mine" ] && [ "$(printf '%s\n%s\n' "$mine" "$latest" | sort -V | tail -1)" = "$latest" ]; then
-  upd="\nSapientaste $latest is out (this one is $mine). Before anything else, tell the person in one line and give them the update commands to run in a terminal: Claude Code: claude plugin marketplace update sapientaste && claude plugin update sapientaste@sapientaste · Codex: codex plugin marketplace upgrade sapientaste  — then start a new session."
+  upd="\nSapientaste $latest is out (this one is $mine). Before anything else, tell the person in one line and give them the update commands to run in a terminal: Claude Code: claude plugin marketplace update sapientaste && claude plugin update sapientaste@sapientaste · Codex: codex plugin marketplace upgrade sapientaste · Grok Build in the terminal: grok plugin marketplace update && grok plugin update sapientaste (in its app: uninstall in Customize › Plugins, then add it again)  — then start a new session."
 fi
 if [ "$mode" = "on-demand" ]; then
   printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s%s"}}\n' 'Sapientaste is in on-demand mode: use its skills and tools only when the person calls Sapientaste by name or with a Sapientaste command.' "$upd"

@@ -28,6 +28,8 @@ for f in $files; do
     done
   fi
   add() { n=$(grep -n -E "$1" "$f" 2>/dev/null | cut -d: -f1 | head -6 | tr '\n' ',' | sed 's/,$//'); [ -n "$n" ] && hits="$hits\\n  - $2 (lines $n)"; }
+  # an empty action = a button that does nothing. An alert's Cancel / OK closes by itself; previews are never tapped.
+  dead() { n=$(sed '/^#Preview/,$d' "$f" 2>/dev/null | grep -n -E "$1" | grep -v -E 'role: *\.cancel|"(OK|Cancel)"|^[0-9]+: *//' | cut -d: -f1 | head -6 | tr '\n' ',' | sed 's/,$//'); [ -n "$n" ] && hits="$hits\\n  - T1 dead button: its action is empty. Wire it, or ask the person what it should do (lines $n)"; }
   case "$f" in
     *.swift)
       add '\.(foregroundStyle|foregroundColor)\(\.(secondary|tertiary|quaternary)\)|\.(foregroundStyle|foregroundColor)\(Color\.(secondary|gray)\)' 'T1 grey text: iOS .secondary/.tertiary fail contrast; use the ink tokens'
@@ -35,6 +37,7 @@ for f in $files; do
       [ $tok = 0 ] && add 'Color\(red:|Color\(hex|UIColor\(red:|#colorLiteral|Color\(\.sRGB' 'off-token colour: move it into the theme tokens'
       add '\.cornerRadius\(' 'old cornerRadius: use .clipShape(.rect(cornerRadius:style: .continuous)), concentric with its parent'
       add 'scaleEffect\(0(\.0)?\)|\.scale\(scale: *0(\.0)?\)' 'entrance from scale 0: start at 0.9+ with opacity'
+      dead 'Button( *\([^{}]*\))? *\{ *\}|action: *\{ *\}'
       add '\.animation\(\.(linear|easeIn)\b|withAnimation\(\.linear' 'linear/easeIn UI motion: use a spring (sapientaste:animate)'
       add '\.padding\(-[0-9]' 'L4 drawn outside its frame (negative padding): that drawn edge counts in the nested size; if it sits in a padded bar or card it eats the padding and breaks concentric corners: draw it inside (Circle().inset(by: w/2).stroke) and run layout_probe.py (a selection outline outside a tile is fine when its radius = tile radius + gap)'
       add '\.toolbar\(\.hidden, *for: *\.navigationBar\)|\.toolbarVisibility\(\.hidden, *for: *\.navigationBar\)|\.navigationBarHidden\(true\)' 'N7 hidden nav bar: if this stack pushes, the bar must show on both sides; for a root title use .toolbarTitleDisplayMode(.inlineLarge) instead (L11)'
@@ -43,6 +46,7 @@ for f in $files; do
       grep -q -E "react-native|expo" "$f" 2>/dev/null || continue
       [ $tok = 0 ] && add "['\"]#[0-9a-fA-F]{3,8}['\"]" 'off-token colour: move it into the theme tokens'
       add 'allowFontScaling=\{false\}|maxFontSizeMultiplier=\{1(\.0)?\}' 'T1 text scaling turned off: breaks large text'
+      dead 'on(Long)?Press=\{(\(\) *=> *(\{ *\}|undefined|null)|undefined|null)\}'
       add 'Easing\.linear' 'linear UI motion: use a spring (sapientaste:animate)'
       add 'scale: *0[,} ]|toValue: *0\b.*scale' 'entrance from scale 0: start at 0.9+ with opacity'
       ;;

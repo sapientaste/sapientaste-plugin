@@ -1,6 +1,6 @@
 ---
 name: mode
-description: Switch Sapientaste between auto (it runs on design tasks by itself) and on-demand (it runs only when the person calls Sapientaste by name or with a Sapientaste command), or show which mode is on. Command: /sapientaste:mode on-demand · /sapientaste:mode auto (Codex: $mode on-demand).
+description: Switch Sapientaste between auto (it runs on design tasks by itself) and on-demand (it runs only when the person calls Sapientaste by name or with a Sapientaste command), or show which mode is on. Command /sapientaste:mode on-demand · /sapientaste:mode auto (in Codex $mode on-demand).
 ---
 
 # Sapientaste mode

@@ -1,11 +1,11 @@
 ---
 name: check
-description: Review an app screen before showing it or calling it done — taste rules, the first-try checks, colour system, contrast in light and dark, spacing, type scale, tap sizes, large text, states — with numbers, then fix what fails. Helps before presenting, reporting or screenshotting a screen built or changed with Sapientaste, and when someone asks does this look right, review, critique or check this screen. Covers paywall, checkout, onboarding, setup, quota, credits, limit, offline, failed payment, restore, empty list, loading, progress, quantity, tip and top-up screens too (get_craft states-and-flows: UX only, never layout).
+description: Review an app screen before showing it or calling it done — taste rules, the first-try checks, colour system, contrast in light and dark, spacing, type scale, tap sizes, large text, states — with numbers, then fix what fails. Helps before presenting, reporting or screenshotting a screen built or changed with Sapientaste, and when someone asks does this look right, review, critique or check this screen. Covers paywall, checkout, onboarding, setup, quota, credits, limit, offline, failed payment, restore, empty list, loading, progress, quantity, tip and top-up screens too (get_craft states-and-flows, UX only, never layout).
 ---
 
 # Sapientaste · check
 
-Uses the `sapientaste` MCP tools and the plugin scripts. `$S` below means `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"`.
+Uses the `sapientaste` MCP tools and the plugin scripts. `$S` below means `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"` (both empty: the `scripts` folder two levels above this file).
 Nothing is "fine" without a number. A check you could not run is reported as "not run", never as passed.
 
 ## Words
@@ -20,7 +20,8 @@ Nothing is "fine" without a number. A check you could not run is reported as "no
    `subtitle_to_next`). Missing anchor / sketch / palette = FAIL.
 2. FAIL → fix in the current code (delete words first), call it again. Never show a screen until it says PASS.
 3. iOS app: capture the running screen in the Simulator, then run `python3 $S/capture_check.py <capture.png> --type <screen|success|empty|onboarding>`
-   (ghost shapes left at low opacity, dead space over 140 pt / 240 pt on success, clipped edges). FAIL → fix, capture again.
+   (ghost shapes left at low opacity, dead space over 140 pt / 240 pt on success, clipped edges, a tab bar's line touching or
+   squeezing an icon or the round middle button). Run it on EVERY tab, light and dark. FAIL → fix, capture again.
 4. The method, every time: sketch the direction first (one picture) → build → run in the Simulator with real taps and
    drags (XcodeBuildMCP in Codex, the simulator tool in Claude) → check_screen + capture_check → only then show.
 5. Every drag / swipe / flick: build it from `get_craft gestures` section "Drag to commit" (finger 1:1, release spring
@@ -40,7 +41,8 @@ Nothing is "fine" without a number. A check you could not run is reported as "no
 ### Step 2 — Capture the screen.
 1. Build and run the app. `sh $S/sim-shot.sh` prints the screenshot path. Take: light and dark. (Largest Dynamic Type
    size: only in step 5, the accessibility pass at the end.)
-2. Bold Text: `sh $S/sim-bold.sh on`, capture once, then `sh $S/sim-bold.sh off`. (Many people run with it on; text
+2. Light and dark are captured with Bold Text OFF (`sh $S/sim-bold.sh off`), and size and weight are judged there. Home and key screens:
+   `python3 $S/calm_check.py <capture> --picture <top>,<bottom>` must print PASS. Then `sh $S/sim-bold.sh on`, capture once, then `sh $S/sim-bold.sh off`. (Many people run with it on; text
    renders about 30 % heavier.)
 3. IF an image script says numpy or Pillow is missing → before the first design is shown, do NOT ask: skip that one
    script, mark its rows "not measured (needs setup)", and run the rest. After the first design is shown, offer it in
@@ -54,7 +56,8 @@ Nothing is "fine" without a number. A check you could not run is reported as "no
 
 | # | Tier | Check | How to measure | Pass when |
 |---|---|---|---|---|
-| 0 | T1 | Brand and features kept (an app that already exists) | `python3 $S/keep_check.py check --screen <name> --has "<Keep list name>=<where it is on the capture>|…" --capture <capture> --nav "<tabs>" --font "<font>"`; read the names off the CAPTURE, never from memory | prints `RESULT: PASS`. A FAIL is put back, or asked with the question it prints; never waived. n/a only when keep.json says `new` |
+| 0 | T1 | Brand, features and what they do kept (an app that already exists) | `python3 $S/keep_check.py check --screen <name> --has "<Keep list name>=<where it is on the capture>|…" --capture <capture> --nav "<tabs>" --font "<font>" --label "<fill>=#TEXT on #FILL"` (one per coloured fill, once in light and once in dark) `--tried "<control>=<before.png>><after.png>"` (one per control on the list: tap it in the running app, one capture before and one after; a moving background: two captures 1 s apart; no simulator: `"<control>=code <file>:<line>"`); read the names off the CAPTURE, never from memory; open each after picture | prints `RESULT: PASS`. A FAIL is put back, or asked with the question it prints; never waived. n/a only when keep.json says `new` |
+| 0b | T1 | No dead buttons (every app, new ones too) | `python3 $S/keep_check.py dead <project folder>` | prints `RESULT: PASS`. A button with an empty action is wired, or the person is asked what it should do; never shown dead |
 | 1 | T1 | Text and icon contrast | `sh $S/contrast.sh <text-hex> <bg-hex>` for every text and glyph colour, light and dark | body ≥ 4.5:1; large text and glyphs ≥ 3:1. iOS `.secondary` (3.4:1) and `.tertiary` (1.7:1) always fail |
 | 2 | T1 | Colour system | `python3 $S/colour_check.py <capture> --type <settings\|list\|form\|home\|detail\|empty\|onboarding\|paywall\|success> --primary "#HEX" --secondary "#HEX" [--content "#HEX"]` on the light and the dark capture | prints `RESULT: PASS`; add `--content "#HEX"` with the profile's content-true art colour if it has one, and `--mono-ok` only when the profile says `monochrome on purpose: <reason>` (no cream / beige page, no never-list fill, ≤ 2 hue families in the UI and ≤ 3 with art, pair ≥ 40° apart) |
 | 3 | T1 | Theme colours | `python3 $S/palette.py --check "<every fill in the theme file, comma separated>"` | prints `RESULT: PASS`. A FAIL is fixed by rebuilding the theme with `palette.py`, never by hand-picking a hex. An existing app's own colours pass and are never rebuilt |
@@ -101,10 +104,15 @@ Nothing is "fine" without a number. A check you could not run is reported as "no
 | 44 | T1 | Layout holds still on tap (sapientaste:steady) | for every control in the top bar, toolbar and tab bar, every search field and every chip / segment: `python3 $S/tap_record.py --bundle <id> --x <x> --y <y> --name <control>` then `python3 $S/shift_check.py --video <control>.mp4 --tap <x> <y>` (`--allow` the region the tap is meant to change) | `RESULT: PASS` — 0 elements moved ≥ 1 pt without changing. A FAIL → `sapientaste:steady` Steps 3–5 |
 | 45 | T1 | House checks (sapientaste:remember) | every row of `## House checks` in `.sapientaste/profile.md`: `rg -n '<pattern>' <files>` | 0 hits on `fail` rows (hits on `warn` rows are listed, not failed); every `### Overrides` line was applied instead of the Sapientaste rule it names |
 | 46 | T1 | States and flows, UX only (`get_craft states-and-flows`, first-try S1–S33) | read the guide once, then per flow in the brief: (S1) name its peak and its ending (result, progress, next step); (S2) on step 1 read the progress; (S4) list every capped action and the words it shows; (S5) force each break-it state (airplane mode mid-flow, a failed sandbox purchase, an empty account, Restore with no purchases) and capture it; (S6) time every action from tap to first change (`tap_record.py`), and note what shows during waits > 0.4 s; (S7) read what tells the person the cost before the tap; (S26–S30) on a paywall read the trial days with the exact charge date and amount, compare how clear the charged price is against any free or $0 wording, look for a trial on/off switch, the optional renewal reminder, the headline that continues onboarding, and a "for …" line per plan; (S31) type in a field and leave the screen every way the app allows, then look for a keyboard left up; (S32) with no connection tap Try again twice and look for a visible change each time; (S33) make a slip (scrub, start over, mark done) and try to get the earlier value back; (S25) put the capture before the UX change next to the capture after it and compare composition, alignment and type ladder | PASS: S1 peak + ending named and covered · S2 progress > 0 on step 1 · S4 count + plain sentence + exact refresh date + the way past it · S5 every break-it state has a defined message, none a raw error or endless spinner · S6 0 artificial waits on routine actions, long jobs say step + time · S7 cost known before the tap · S26–S30 paywall: charge date + amount stated, real price at least as clear as the free wording, 0 trial switches, reminder optional, plans say who they are for · S31 no keyboard left on the next screen, draft kept · S32 every retry shows a visible answer · S33 the earlier value is one tap away after a slip · **S25 the UX fix did not change composition, alignment or type ladder (before and after differ in content and states only)**. FAIL examples: onboarding progress empty on step 1; "You've hit your limit" with no date; a UX fix that left-aligned a row on a centred screen, wrapped a pill to two lines or left the main button dead |
+| 47 | T1 | iPhone Duo — ONLY when the person asked for it or the app already supports it, else "n/a" (`get_craft iphone-duo`) | capture closed (`--display=1`), open and half open (`--display=3`) on the iPhone Duo simulator, then `python3 $S/duo_check.py --closed c.png --open o.png --half h.png` | `RESULT: PASS` (tabs in the side strip, no control wider than one part, nothing on the fold) and nothing typed or chosen is lost when the phone opens or closes |
 
 A row that does not apply to this screen (for example row 19 on a Home screen, row 24 on a screen that is not
 onboarding, row 25 on a pushed screen) is written as "n/a". Row 46 applies to every flow (S4, S6, S7 only where the screen type has them; S25 on every UX change). Rows 22–26 carry the first-try ids F7, F8, N10, L11 and
 L4: report a miss as `row 22 · F7 · …` so it matches `get_rules` part `first-try-mistakes`.
+
+**Before this table: the two look passes** (`sapientaste:design` step 5). No `Look 1:` and `Look 2:` lines in the profile → do them first.
+A FAIL that is wrong for this screen (clock times, bark grain, a hero scene over the colour budget): one line why, then go on. Never
+make a good picture worse to please a script.
 
 ### Step 3b — Person-kept choices and known false positives (waivers, 2026-12-07).
 WHEN a check fails on something the PERSON chose to keep (their page wash, a content-true colour, their layout), or on a

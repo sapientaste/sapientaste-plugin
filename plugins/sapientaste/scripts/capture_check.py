@@ -14,6 +14,9 @@ Checks (T1 = must pass before showing):
   S · shadow cuts: a soft shadow that is still fading and then stops in a straight line (a band painted over it, a
       .clipped() parent, a ScrollView edge, a frame smaller than the element + 2 × radius + y). Fix: let the shadow
       reach the page; never paint a page-coloured band over the safe area.
+  T · tab bar: the bar's top edge (its line, or the step to its own colour) runs into the round middle button, or an icon
+      starts less than 8 pt under it. Fix: open the bar around a raised button (4 to 8 pt of page all round, no line there),
+      or keep it inside a taller bar. (bar_check.py; the same test runs on the side strip of a folding phone in duo_check.py)
 Known limit: only the left and right screen edges are measured; art cut flat at its top or bottom is NOT detected — look at every
 illustration's four sides yourself. a gradient with a built-in noise texture can show as tiny faint "ghosts" near its pale edges — judge those by eye.
 The capture stays on this computer: nothing is uploaded. Points = pixels / scale (iPhone captures are @3x).
@@ -85,10 +88,14 @@ def chart_plot(L, strong):
         if x0 <= x <= x1: grid[top:bot, max(0, x - 1):x + 2] = True
     return x0, x1, y0, y1, grid
 
-def holds_content(L, strong, region):
+def holds_content(L, strong, region, grid=None):
     """True when a faint shape is only a piece of something bigger: the end of a flat box (20 pt or more each way) that has
-    readable text or icons in it, or the page itself showing between two boxes."""
-    H, W = L.shape; ys, xs = np.where(region); tone = np.median(L[region]); same = np.abs(L - tone) <= 1.5
+    readable text or icons in it, the page itself showing between two boxes, or a wave / hill / band behind the page that runs
+    off the side of the screen (only its crest is left after the text around it is taken out)."""
+    H, W = L.shape; ys, xs = np.where(region)
+    v, n = np.unique(np.round(L[region]), return_counts=True); tone = np.median(L[region][np.round(L[region]) == v[n.argmax()]])   # the tone most of it has
+    same = np.abs(L - tone) <= 1.5
+    if grid is not None: same |= grid                              # a hairline of the chart does not cut its background in two
     pick = np.argsort(np.abs(L[ys, xs] - tone))[0]; st = [(int(ys[pick]), int(xs[pick]))]; seen = np.zeros((H, W), bool); seen[st[0]] = True
     while st:
         y, x = st.pop()
@@ -96,14 +103,23 @@ def holds_content(L, strong, region):
             if 0 <= ny < H and 0 <= nx < W and same[ny, nx] and not seen[ny, nx]: seen[ny, nx] = True; st.append((ny, nx))
     ys, xs = np.where(seen); y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
     if y1 - y0 > 0.6 * H and x1 - x0 > 0.9 * W: return True        # the page
+    if x0 <= 1 or x1 >= W - 2: return True                         # a flat tone that runs off the side: a wave, a hill, a band behind the page
     if min(y1 - y0, x1 - x0) < 19: return False                    # a glyph
     return int(strong[y0 + 2:y1 - 1, x0 + 2:x1 - 1].sum()) >= 12
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _img  # noqa: E402
+import bar_check  # noqa: E402
+
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("img"); ap.add_argument("--scale", type=float, default=3); ap.add_argument("--json", action="store_true")
     ap.add_argument("--type", default="screen", help="success / empty / onboarding allow up to 240 pt of air (success anchor); others 140")
     a = ap.parse_args()
-    im = Image.open(a.img).convert("RGB")
+    if _img.blank(a.img):
+        f = "B blank: " + _img.BLANK
+        print(json.dumps({"result": "FAIL", "fails": [f], "notes": []}, indent=1) if a.json else f"FAIL {f}\nRESULT: FAIL"); sys.exit(1)
+    im = Image.open(a.img).convert("RGB"); bar, bar_seen = bar_check.tab_bar(im, a.scale)
     W, H = int(im.width / a.scale), int(im.height / a.scale)
     im = im.resize((W, H), Image.LANCZOS)                       # 1 px = 1 pt
     rgb = np.asarray(im).astype(float)
@@ -143,9 +159,11 @@ def main():
             tone = np.median(L[box])                                # light surface (grey circle, card): the rim has the tone of its inside; a faded glyph does not
             if min(bw, bh) >= 28 and 225 < tone < 253 and np.median(chroma[box]) < 10 and abs(tone - np.median(L[region])) <= 2: continue
             if plot and plot[0] <= xs.min() and xs.max() <= plot[1] and plot[2] <= ys.min() and ys.max() <= plot[3]: in_chart += 1; continue
-            if holds_content(L, strong, region): continue
+            if holds_content(L, strong, region, plot[4] if plot else None): continue
             fails.append(f"G ghost: faint shape at x {xs.min()}–{xs.max()} pt, y {ys.min()}–{ys.max()} pt ({bw}×{bh} pt, contrast ΔL ≈ {diff[lab == k].mean():.0f}/255). Remove it, or make it a real element at ≥ 3:1.")
     if in_chart: notes.append(f"{in_chart} faint shape(s) inside the chart (x {plot[0]}–{plot[1]} pt, y {plot[2]}–{plot[3]} pt) not counted as ghosts: tinted zones or pieces of the grid. Look at them yourself.")
+    fails += ["T tab bar: " + x + "." for x in bar]
+    if bar_seen: notes.append(bar_seen)
     # D · dead space: rows with no marks, neutral colour, inside the content span
     rowmarks = (diff >= 14).sum(1); rowchroma = smooth.mean(1)
     content = np.where(rowmarks > 2)[0]

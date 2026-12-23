@@ -21,8 +21,13 @@ Sign-in is in the browser with your email. There is no key to keep or paste.
 - Codex: `codex plugin marketplace add sapientaste/sapientaste-plugin` then `codex plugin add sapientaste@sapientaste`, then
   `codex mcp add sapientaste --url https://sapientaste.com/mcp` (the browser opens to sign in), then quit Codex and
   open it again: a Codex that was already open does not load the new server
-- Grok Build (the new name of Cursor) or any other tool: add the MCP server `https://sapientaste.com/mcp` (HTTP). It gets the design data; the commands and
-  automatic checks come with Claude Code and Codex.
+- Grok Build (the new name of Cursor), in the app: Customize › Plugins › Add Marketplace › Import GitHub Repo, paste
+  `https://github.com/sapientaste/sapientaste-plugin`, then add Sapientaste. In the terminal:
+  `grok plugin marketplace add sapientaste/sapientaste-plugin` then `grok plugin install sapientaste --trust`. The app and the terminal keep
+  their plugins apart: install it where the person works. The server was added by hand before → they remove that one
+  (Customize › MCPs), the plugin brings its own.
+- Any other tool: add the MCP server `https://sapientaste.com/mcp` (HTTP). It gets the design data; the commands and automatic checks
+  come with Claude Code, Codex and Grok Build.
 Then ask the person to start a new session.
 
 ### Step 2b — Codex: two settings that block a first run (check them, tell the person in plain words).
@@ -35,12 +40,13 @@ CHECK: a first Codex run reaches `get_rules` and writes one file before any desi
 - Claude Code: type `/mcp`, pick sapientaste, choose Authenticate. The browser opens: enter the email of the
   Sapientaste plan, open the link in the email, done.
 - Codex: `codex mcp login sapientaste` in a terminal.
-- Grok Build (Cursor): Customize → MCPs → Sign In next to Sapientaste.
+- Grok Build (Cursor): Customize › MCPs, sign in to sapientaste there. In the terminal: `grok mcp login sapientaste`.
 Never ask for or handle a password, a code or a link for the person: they sign in themselves in their browser.
 
 ### Step 4 — Update.
 - Claude Code: `claude plugin marketplace update sapientaste` then `claude plugin update sapientaste@sapientaste`
 - Codex: `codex plugin marketplace upgrade sapientaste`
+- Grok Build: in the app, uninstall Sapientaste in Customize › Plugins and add it again. In the terminal, grok updates it when a session starts; by hand: `grok plugin marketplace update` then `grok plugin update sapientaste`
 Then a new session.
 
 ### Step 5 — Check that it works.
@@ -79,7 +85,7 @@ no or no answer → go on without it and never ask again in this project; write 
 | Detail kit for code-drawn illustrations (skia-pathops, shapely) | `sh $S/setup-visuals.sh --check --detail` lists it, and the person picked Code for art with shadows and highlights | "for this level of detail I can draw it in code with two free open-source tools" | the commands `sh $S/setup-visuals.sh --commands --detail` prints (asked through `sapientaste:assets` §0b) |
 | A browser the agent can drive | no browser tool in your tool list | "<screen> has fewer than 3 close references; I want to look at real apps for it" | Claude Code: the Claude in Chrome extension, then `/chrome`; Codex: Plugins → Chrome; Cursor: its built-in browser |
 | An image tool account | the profile has no `Image tool:` line and a slot needs art code cannot draw well | asked through `sapientaste:assets` §3 item 3 (ChatGPT · Higgsfield · Magnific), not here | — |
-`$S` = `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"`.
+`$S` = `"${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts"` (both empty: the `scripts` folder two levels above this file).
 CHECK: 0 install or setting asks before the first design was shown; every offer has a reason that names this app or
 screen; ≤ 1 offer per tool per project.
 EXAMPLE: good (after the Home screen is shown) = "To make it better I can set up: Xcode's simulator — so I can tap the

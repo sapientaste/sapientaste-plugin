@@ -260,7 +260,7 @@ def main():
             for i, d in enumerate(dirs):
                 x0, y0 = (G + i * (W + G)) * scale, top * scale
                 pg = keep_check.measure(made, box=(x0 + 8, y0 + 8, x0 + W * scale - 8, y0 + H * scale - 8))[0][0]
-                pr = None if keep_check.in_brand(keep, pg) else keep_check.page_problem(keep, pg)
+                pr = None if keep_check.own_page(keep, pg) else keep_check.page_problem(keep, pg)
                 if pr:
                     sys.exit(f"BOARD REFUSED: {d['name']} is drawn on another background: {pr}")
         shutil.move(made, png); print(png)
