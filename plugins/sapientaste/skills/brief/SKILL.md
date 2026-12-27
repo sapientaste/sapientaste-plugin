@@ -145,12 +145,11 @@ For each screen call `find_moments` with the screen in one sentence (its state i
 (the profile's Motion dial; none → 3). Write the top 3 moments per screen, one line each, tagged `[library ref]`.
 
 ### Step 7 — Picture slots.
-Call `get_craft` `visuals` (section `slot`). For each screen write ONE line: `Art: <slot kind, size>` or `Art: none
-(<reason>)`, tagged `[library ref]`. Needs art: welcome, onboarding, feature intro, empty, success, paywall, permission,
-product lists, profile photo, the key screen's visual move. No art: settings, forms, text lists.
-Write under it: `First build: every slot drawn in code [must-have list]`. Any illustration slot → ask Q-F in step 10.
+Call `find_pictures` with EVERY screen of step 2, each as "<kind> | <screen with its state>", plus `app` and `app_category`. For each screen write ONE line:
+`Art: <what it shows> · <kind> · <size and place> · <their photo | made>` or `Art: none (<reason>)`, tagged `[library ref]`. Never plan
+an icon or emoji as the picture. Any picture that must be made → ask Q-F in step 10 (T1: this question is never skipped).
 
-### Step 8 — Closest library references.
+## Step 8 — Closest library references.
 For each screen type call `find_by_category` with `app` (what the app is, from step 2), `project` (its name),
 `prefer_style` (the profile's family; none → your best match from `get_family` with no name) and `component` (the
 screen type). Use the same `app`, `project` and `prefer_style` on every call. Write the top 3–5 reference ids per screen
@@ -190,11 +189,11 @@ CHECK (T1): this command prints `0`:
    | Q-B | `Audience: not given` | "Who is it for?" | the audience of the closest library references |
    | Q-C | 2+ screens could come first | "Which screen should I make first?" | Home (onboarding-only job: its first step) |
    | Q-D | no project code | "iPhone app in SwiftUI, or Expo / React Native?" | SwiftUI |
-   | Q-F | a screen has an illustration slot (step 7) and the profile has no `Illustration method:` | "How should I make the illustrations? 1) In code (recommended): sharp, light, easy to animate. 2) With ChatGPT: you paste my prompt, I trace the picture into SVG so it animates too." | code (ChatGPT stays the backup, `sapientaste:assets` §0) |
+   | Q-F | T1, asked before any other question: a screen needs a picture that must be made (step 7) and the profile has no `Pictures by:` answer | "This needs <n> pictures: <list>. Good ones come from an image tool, not from code. Which one can I use? 1) ChatGPT (recommended) 2) Higgsfield 3) Code: I draw them, fine for simple shapes and 3D, but plainer." Say it when one is already connected | no answer = your own image tool if you have one, else code stand-ins, said in the last line (`sapientaste:assets` §0) |
    | Q-E | they gave a reference with colours | "Keep the colours from your picture, or let me pick from real apps?" | keep theirs (a never-list colour such as purple or cream also gets the one push-back line) |
 2. Ask one at a time with the client's question tool if it has one; else all in one short list. Each question shows its
    default ("If you skip this, I'll use …").
-3. Never ask about installs, tools, settings, simulators, Bold Text, image-tool accounts, fonts or hex values here (Q-P and Q-F are the only picture questions).
+3. Never ask about installs, tools, settings, simulators, Bold Text, fonts or hex values here (Q-P and Q-F are the only picture questions).
 4. Write each answer under `## Questions` as `<id>: <answer> [user]`. IF the person does not answer, or says "go
    ahead" → take the default and write `<id>: default <value>` with the default's own tag (Q-A `[user]`, Q-0 `[user]`, Q-B, Q-P and Q-C
    `[library ref]`, Q-D `[must-have list]`, Q-E `[their reference]`, Q-F `[must-have list]`), and say in one line which defaults you took.
@@ -219,6 +218,10 @@ IF unsure → `sapientaste:design` for a new thing, `sapientaste:deslop` for an 
 The next skill reads the brief instead of asking again, and builds the key screen first.
 
 ### Step 12 — Tell the person in one line.
+IF the idea itself could fail App Review (closed list: a kind of app the store is full of, like a flashlight, fortune
+telling, dating or a plain tracker, with nothing the others lack · only a website in an app · a name, icon or look close to a known app · health
+claims · made for children) → ONE more line, once per app: "Apple may question this: <what> (<rule>). <the fix>." Rules and
+numbers: `python3 $S/store_check.py --rules idea`. Not in the list → say nothing about Apple.
 `Brief saved to .sapientaste/brief.md (<n> screens, <m> must-haves added).` Do not print the brief.
 
 ## Example (one sentence + 2 image-board screens)
@@ -236,8 +239,8 @@ Ref 1 bold idea: each plant card shows a water-level bar as a drop shape [their 
 ## Must-haves
 Home: empty · loading · error · first-run · largest text size · dark mode · Reduce Motion [must-have list]
 ## Picture slots
-Home: Art: plant cut-outs on each card, 96 pt [library ref]
-First build: every slot drawn in code [must-have list]
+Home: Art: the person's plant photos, cut out, on each card, 96 pt · their photo [library ref]
+Empty home: Art: a pot waiting for its plant · illustration · 180 pt wide, centre · made [library ref]
 ```
 Bad: `Users love a calm green aesthetic` (no source → deleted).
 

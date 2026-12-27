@@ -1,6 +1,6 @@
 ---
 name: assets
-description: Plan and make every visual an app needs — onboarding and welcome heroes, mascots, empty-state and success art, paywall art, product cut-outs, 3D objects, icons — in ONE style that matches the app, so no visual slot is left as an icon or a faded blob. Fills every picture slot with art made in code on the first build, asks once in plain words whether to make illustrations in code (recommended) or with ChatGPT (backup, one style-locked prompt), takes the image from .sapientaste/drops/, cuts it out, matches the palette, traces it into animatable SVG, and builds 3D in the app's own stack. Helps when a screen has a visual slot (onboarding, welcome, empty, success, paywall, product list, profile, companion / mascot picker), when someone asks for an illustration, mascot, 3D object, image or icon, and when a visual looks faded, clunky or generic.
+description: Plan and make every visual an app needs — onboarding and welcome heroes, mascots, empty-state and success art, paywall art, product cut-outs, 3D objects, icons — in ONE style that matches the app, so no visual slot is left as an icon or a faded blob. Finds where a picture belongs (find_pictures), asks once who makes the pictures (1 ChatGPT, 2 Higgsfield, 3 code), gets them, cuts them out, matches the palette, traces what moves into SVG, and builds 3D in the app's own stack. Never an icon in a picture slot. Helps when a screen has a visual slot (onboarding, welcome, empty, success, paywall, product list, profile, companion / mascot picker), when someone asks for an illustration, mascot, 3D object, image or icon, and when a visual looks faded, clunky or generic.
 ---
 
 # Sapientaste · assets (visuals)
@@ -9,15 +9,16 @@ Uses the `sapientaste` MCP tools. The person usually can't tell where a visual b
 
 ## 1. Find the visual slots (always, before building)
 Start from `.sapientaste/brief.md` `## Picture slots` (no brief yet and the person asked to make or improve an app
-or screen → run `sapientaste:brief` first). `get_craft visuals` → the slot map. For every screen, mark each place a visual belongs, its KIND and its SIZE:
+or screen → run `sapientaste:brief` first). **`find_pictures` with every screen (T1; you name each screen's kind)** → per screen: a picture or none,
+  where, how big, what it shows, which icons would be random. Its answer wins over the list below. An app that already
+  exists: `python3 $S/picture_check.py <app folder>` lists the icons and emoji that stand where a picture belongs.
 - **Needs a visual:** welcome / onboarding / feature explainer, empty state, success / celebration, paywall hero,
   achievements, companion or mascot picker, permission ask, product / place lists (real photo or cut-out), profile
   (the person's own photo), a sheet that introduces money or rewards.
 - **No visual:** settings, forms, lists of text, account facts — clarity comes from type and icons there.
 - **The key screen's visual move is a slot too.** Home, progress, challenge, leaderboard and
   reward screens carry the art their visual move needs (`get_move` → `build`): mascots, stamps, stickers, a scene, an
-  object. On the first build it is ALWAYS drawn in code (blob mascots, stamps, podium shapes, rings, scenes from flat
-  shapes), whatever `build.route` says. `build.route` "generate" only marks the slot for ChatGPT as the backup (§0, §3 item 3). A key screen with an empty hero ("no
+  object. Who makes it: §0. A key screen with an empty hero ("no
   visual needed on home") FAILS — that is how a running app Squad test builds came out as AI slop.
 - Rule of thumb: **icons for actions, navigation and status; visuals for first impressions, emotion, explanation and
   the product itself.** An icon in a visual slot is a FIX.
@@ -30,26 +31,38 @@ or screen → run `sapientaste:brief` first). `get_craft visuals` → the slot m
   CHECK: in the slot plan, 0 image files shared by two non-product slots.
 Write the plan into `.sapientaste/profile.md` (Visuals section): style, palette, one line per slot (with its file).
 
-## 0. Ask how to make the illustrations — code is the goal, ChatGPT the backup
-WHEN the first illustration of the project is planned (mascot, character, scene, spot art, stamp, sticker, onboarding
-or empty-state art) AND the profile has no `Illustration method:` line → DO ask ONE question in plain words (the
-client's question tool if it has one; `sapientaste:brief` asks it as Q-F):
-   "How should I make the illustrations? 1) In code (recommended): I draw them right in the app, so they stay sharp,
-   light and easy to animate. 2) With ChatGPT: I write one prompt, you paste it into ChatGPT and save the picture, and I
-   trace it into SVG so it can animate too."
-- Default when there is no answer: **code**. Write `Illustration method: code | ChatGPT (<date>)` in the profile.
-- `code` → draw every illustration in code (§3 item 1). ChatGPT stays the backup: offer it (§3 item 3) only when a
-  code drawing is not good enough (the §3 item 3 closed list) or the person asks.
-- `ChatGPT` → still put code art in each slot while waiting; give the style-locked prompt per slot (§3 item 3 step 3)
-  right away; every returned illustration is traced to SVG with its moving parts split into groups (§3 item 4, §3b),
-  so it animates like code art. Product packshots and photos stay PNG.
-- The person may name another tool (Higgsfield, Magnific): use it the same way.
-- Ask again only when a new KIND of art starts (for example: the app had only spot art and now needs a mascot).
-CHECK: the question was asked once per project (and per new kind of art) in plain words with code first; 0 ChatGPT
-images placed untraced (packshots and photos excepted).
+## 0. Who makes the pictures: 1 ChatGPT, 2 Higgsfield, 3 code (T1, every agent)
+WHEN the first picture that must be MADE is planned (illustration, mascot, character, scene, spot art, sticker, badge
+art) AND the profile has no `Pictures by:` line with the person's own answer → DO ask ONE question, before building it, with
+these three choices in this order (the client's question tool if it has one; `sapientaste:brief` asks it as Q-F):
+   "This needs <n> pictures: <list>. Good ones come from an image tool, not from code. Which one can I use? 1) ChatGPT (recommended) 2) Higgsfield 3) Code: I draw them, fine for simple shapes and 3D, but plainer."
+- Why: code draws good 3D, charts and simple shapes; its illustrations look plain beside real apps. Never answer for
+  them, never recommend code, never leave out ChatGPT or Higgsfield, never call code the default.
+- Look at what is there first, and say it in the question ("Higgsfield is already connected", "ChatGPT's image tool is
+  built in here"): `visual_routes.py` (§1b) names your route.
+- Write `Pictures by: ChatGPT | Higgsfield | code | <their tool> (<date>, their words)` in the profile. An old
+  `Illustration method: code` line that the person never answered themselves does not count: ask once.
+- No answer, or they are away (quick jobs too): you have an image tool of your own (Codex, Grok: `image_gen`) → make them with it,
+  that is choice 1 with nothing to connect. Else a simple code drawing in each slot as a stand-in, the ready prompt per picture in
+  `.sapientaste/art-prompts.md`, and the last line of your reply: "The pictures are stand-ins. Connect ChatGPT or
+  Higgsfield and I swap them in." Write `Pictures by: stand-ins, not answered`.
+- No question needed for: their own photos, covers, logos and faces · 3D objects · charts, rings, routes · a sample
+  alert, screen or widget · gradients.
+**Connect it for them, after the yes** (you do the steps; signing in is theirs):
+| They pick | What you do |
+|---|---|
+| ChatGPT, and you have an image tool of your own (Codex: `image_gen`) | nothing to connect: use it |
+| ChatGPT, and Codex is on this computer (`codex login status` says logged in) | `codex exec --skip-git-repo-check -s workspace-write "Use your built-in image tool once, not code. Save it as <absolute path>.png. <prompt>" < /dev/null` (about 1 minute a picture, their ChatGPT plan) |
+| ChatGPT, no Codex | give the prompt; they paste it at https://chatgpt.com and save the picture as `.sapientaste/drops/<slot>.png` |
+| Higgsfield | its MCP is connected → use it. Else: `claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp`, then `/mcp` to sign in (other agents: add that address as an HTTP MCP server; a paid plan is needed). Not possible → they paste the prompt at https://higgsfield.ai |
+No box around a picture: the tool's white is not the page's white → cut the background out (§3b item 7; on a white HTML page
+`mix-blend-mode: multiply`), look at the edges at 200 %; 0 watermarks, nothing
+cut off; each list item its own picture, never a crop of a group picture; export at 3× the shown size.
+CHECK: the question was asked once, with all three choices in this order; 0 icons or emoji in a picture slot; 0 code
+drawings shown as finished art without their answer.
 
 ## 0b. Detailed code art: the open-source detail kit — offered only when needed
-WHEN `Illustration method: code` AND an illustration needs detail beyond flat shapes (cel shadows, highlights, rim
+WHEN `Pictures by: code` AND an illustration needs detail beyond flat shapes (cel shadows, highlights, rim
 light, a "ChatGPT feel") AND the first design has been shown AND `setup-visuals.sh --check --detail` lists the
 detail kit as missing → DO offer it ONCE, in plain words, with the one command:
    "For this level of detail (soft shadows and highlights) I can draw it in code with two free open-source tools. Install
@@ -58,7 +71,7 @@ detail kit as missing → DO offer it ONCE, in plain words, with the one command
   shape, so the shadow never spills past the edge; `resvg` renders the SVG back to PNG to check it; `svgo` cleans the
   paths and keeps the animatable ids; `vtracer` still traces ChatGPT art. (resvg, svgo, vtracer come with the base
   visuals kit.) Inkscape CLI only for heavy stroke-to-path work, and only if the person already has it.
-- On no, or before the first design: flat code art (one shadow tone as a plain offset shape), or ChatGPT + trace.
+- On no, or before the first design: flat code art (one shadow tone as a plain offset shape), or ask again for ChatGPT.
 - Write `Detail kit: yes | no (<date>)` in the profile; never offer it again in this project.
 CHECK: 0 offers before the first design was shown; ≤ 1 offer per project; every shadow / highlight sits inside its body.
 
@@ -72,15 +85,12 @@ angle. CHECK: 0 white highlight layers; 2 shadow tones; every spark on the same 
 
 ## 1b. Pick the app's visual style ONCE (before the first visual) — the person chooses from pictures
 1. `python "${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts/visual_routes.py" --tools "<your own tool names, comma-separated>"`
-   → which way this setup makes pictures: native image tool (Codex) → connected image MCP → their browser (their own ChatGPT / Higgsfield / Magnific tab) → code (always).
-   First build (T1): use the `code` route, whatever the script prints. The other routes are used only after the
-   person picked ChatGPT in §0 or accepted the §3 item 3 backup offer.
+   → the ways this setup can make pictures, in order. Use the one the person picked in §0.
 2. `visual_styles` (MCP, pass app + mood) → 6 style cards (preview, rules, prompt skeleton). Take the 4–6 that fit.
 3. Make one option per style for THIS app's main slot (e.g. the welcome hero), in the app's palette:
-   first build → route code: `python style_preview.py --palette "<primary>,<secondary>,<ink>,<page>" --subject "<what
-   the app is about>"` (the four hex values from the profile's colour scheme; no colour scheme yet → run
-   `sapientaste:color` first). Later, after the image tool ask, route native / mcp / browser → fill each style's
-   prompt skeleton and generate; say first that it uses the person's own account / credits, and ask before the first call.
+   picked ChatGPT or Higgsfield → fill each style's prompt skeleton and generate (their account, their yes from §0).
+   Picked code, or stand-ins → `python style_preview.py --palette "<primary>,<secondary>,<ink>,<page>" --subject "<what
+   the app is about>"` (the four hex values from the profile's colour scheme; no colour scheme yet → run `sapientaste:color` first).
 4. `python style_board.py board.png <options…> --labels "…" --title "<App> · pick a visual style"` → show ONE picture.
    Ask: "Which style? (1–N) — I'll save it for the whole app."
    IF the person does not answer (or nobody can be asked) → take the default for each slot group in this table and say
@@ -152,38 +162,20 @@ a grey, not beige or cream by habit, never purple or pink. Main shapes are clear
 Exception: `product cut-out` packshots keep each product's own colours (red passata, yellow pasta) and count as
 product photos in the colour budget; only their label band uses the primary.
 
-## 3. Make it — code first, every slot, every first build
+## 3. Make it: the way the person picked in §0
 Order of authority: the person's own art and words > this skill > your own defaults.
-1. **Build it in code (T1: the first build fills EVERY picture slot this way; never empty, never an icon).** Use the
-   app's own stack: SwiftUI shapes, `Canvas`, `Path` · Expo / React Native: `react-native-svg` or Skia · web: SVG,
-   Canvas, Three.js or WebGL. Colour-block heroes with a curved edge, simple mascots (a soft shape + eyes + line limbs),
-   coin or card fans, badges, abstract brand shapes, empty-state scenes from 2–4 shapes, product silhouettes. Recipes
-   with code: `get_craft visuals` §Code-built.
+1. **In code** (they picked code, or it is a stand-in, 3D, a chart, a mock): the app's own stack: SwiftUI shapes, `Canvas`,
+   `Path` · Expo / React Native: `react-native-svg` or Skia · web: SVG, Canvas, Three.js. Recipes: `get_craft visuals`
+   §Code-built, `get_craft drawn-art`.
 2. **The person's own material.** Their product photos → cut-out on-device and a 3–4 pt sticker outline; their logo,
    photos, brand art.
-3. **Image tool ask (once per project), then generate.** WHEN, after the first build, a slot needs art code cannot
-   draw well. Closed list: a photoreal photo · a product packshot · a character with a face, hands or fur beyond simple
-   shapes · textured or painted art (paper, fabric, clay, watercolour, wood) · a scene with depth and lighting → DO:
-   1. Keep the code art in the slot while you wait.
-   2. IF `Illustration method: ChatGPT` → skip this message and send the step 3 prompt.
-      IF `Illustration method: code` (or none) and the profile has no `Image tool:` line → ask ONCE, with this message (fill the brackets; nothing else):
-      ```
-      This picture needs <reason, ≤ 8 words> — code can't draw it well. Make it with one of these (you sign in;
-      it uses your own account):
-      1. ChatGPT (recommended) — https://chatgpt.com
-      2. Higgsfield — https://higgsfield.ai
-      3. Magnific — https://magnific.ai
-      Paste this prompt:
-      <the prompt from step 3>
-      Save the image as .sapientaste/drops/<slot>.png and tell me "done". Or say "keep code".
-      ```
-      Default when there is no answer: keep the code art. Write `Image tool: <their pick or "keep code"> (<date>)` in
-      the profile and never ask again in this project; later slots get their prompt in the same format with the same
-      tool. Offer only these 3 tools, in this order. IF the session has a connected image tool (a Higgsfield MCP, a
-      native image tool) → mention it as a fourth line "or I can make it here with <tool> (uses your credits)".
+3. **With ChatGPT or Higgsfield** (or the tool they named). One picture first, in the app's style; look at it; then the rest.
+   1. Write one prompt per picture (step 3 below) into `.sapientaste/art-prompts.md`.
+   2. Make it the way the §0 table says. They paste it themselves → send all prompts in one message, each with its file
+      name, and go on building the rest of the screen while you wait.
    2b. **Getting the picture yourself (T1): a connected tool first, never the clipboard.** WHEN you make the picture yourself
-      (the person picked a tool and said "make it", or asked you to) → DO use the first route that exists, in this
-      order (`visual_routes.py` lists them): (a) a connected image tool or image MCP; (b) only when none exists, the
+      (the person picked a tool in §0) → DO use the first route that exists, in this
+      order (`visual_routes.py` lists them): (a) your own image tool, ChatGPT through Codex, or a connected image MCP; (b) only when none exists, the
       person's browser tab: type the prompt with the browser tool,
       save the image with the page's own download button, then look for the file ONLY in `~/Downloads` and the
       browser's set download folder. Never copy, paste, read or write the person's clipboard (no clipboard tool, no
@@ -203,7 +195,7 @@ Order of authority: the person's own art and words > this skill > your own defau
 
       | Slot kind | Size, aspect | Background |
       |---|---|---|
-      | welcome / onboarding hero, empty state, success, paywall art, mascot pose | 2048 × 2048 px, 1:1 | ChatGPT: "transparent background PNG"; Higgsfield, Magnific: "plain white #FFFFFF background" |
+      | welcome / onboarding hero, empty state, success, paywall art, mascot pose | 2048 × 2048 px, 1:1 | ChatGPT: "transparent background PNG"; Higgsfield: "plain white #FFFFFF background" |
       | product packshot | 2048 × 2048 px, 1:1 | plain white `#FFFFFF`, "no shadow" (the code adds the contact shadow) |
       | full-bleed photo hero | 1152 × 2048 px, 9:16 | the scene itself; "quiet area in the top third for text" |
       | wide banner or card art | 2048 × 1152 px, 16:9 | plain white `#FFFFFF` |
@@ -252,7 +244,7 @@ Order of authority: the person's own art and words > this skill > your own defau
    swatches → `welcome` imageset → visual_check PASS. Bad = the raw download dropped into the slot with its white box.
 5. **3D, matched to the app's stack:** SwiftUI → RealityKit / SceneKit; Expo / React Native → react-three-fiber;
    web → three.js (procedural objects: coins, discs, vinyl, clay shapes, cards). Keep it light, Reduce Motion fallback.
-   3D built in code counts as code art (route 1), so it ships on the first build.
+   3D is the one kind of art code does well: build it without asking.
 
 ## 3b. Sets of generated art (several drawings that must match) — do it this way
 1. Generate ONLY the organic part of each drawing (the plant's leaves, the character, the food), with one fixed anchor
@@ -453,8 +445,8 @@ WHEN the first design has been shown AND a dropped image needs cutting out or tr
 `sh "${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts/setup-visuals.sh" --check`. If anything is missing, show the list
 with one line each on the exact reason for THIS image ("vision_mask — to lift the plant off its white background"),
 ask ONE question ("Install these now?"), and on yes show the commands `setup-visuals.sh --commands` prints (Homebrew,
-a Python venv in ~/.sapientaste, npm) for the person to run in Terminal, or run them in this session if they ask. On no, keep the code art in the slot and say in one line what the image will need later.
-Never ask for these before the first design is shown: code art needs no installs. Detailed code art (shadows and
+a Python venv in ~/.sapientaste, npm) for the person to run in Terminal, or run them in this session if they ask. On no, keep the stand-in in the slot and say in one line what the image will need later.
+Never ask for these before the first design is shown. Detailed code art (shadows and
 highlights) adds `--detail` (§0b), offered only then.
 
 ## 5. Check before showing
@@ -489,9 +481,9 @@ Never copy a reference's artwork or characters — references set size, place an
 18. T1 · Generated art with a body fill: is the glow removed (alpha < 60 % → 0) and the body kept as its own `artFill` layer, re-tinted in dark?
 19. T2 · Multi-layer art: are the silhouette, ink and accent layers separate template images on one canvas, and does the catalogue build (AppIcon set present)?
 20. T2 · Did every Higgsfield batch call hold at most 8 images?
-24. T1 · First build: was every picture slot filled with art made in code in the app's stack (0 empty, 0 icons), before any image tool was mentioned?
-24b. T1 · Was the §0 question (code recommended, ChatGPT as backup, plain words) asked when the first illustration was planned, with its answer in the profile?
-25. T1 · Was the backup image tool asked at most once per project, only at a slot from the §3 item 3 closed list, offering exactly ChatGPT (recommended) · Higgsfield · Magnific with their links, plus ONE ready-to-paste style-locked prompt with size, aspect and background?
+24. T1 · Was `find_pictures` called with every screen, and does every slot hold its picture (0 empty, 0 icons, 0 emoji; `picture_check.py` prints none)?
+24b. T1 · Was the §0 question asked once, before the first made picture, with ChatGPT, Higgsfield and code in that order, and the person's own answer written in the profile?
+25. T1 · Not answered: do the stand-ins have their prompts in `.sapientaste/art-prompts.md`, and did you say in one line that they are stand-ins?
 26. T1 · Did every file in `.sapientaste/drops/` go through §3 item 4 (cut out, palette matched, illustrations always traced to SVG (packshots and photos stay PNG), placed in its slot, checks PASS)?
 27. T1 · Was 0 install asked for before the first design was shown (§4)?
 21. T2 · When a slot had fewer than 3 close references, were the §1c neighbour rows tried, with 0 internet searches without a trigger and the person's yes?

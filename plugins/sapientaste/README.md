@@ -60,8 +60,9 @@ the mode to the Sapientaste server, so the server's guidance stays as in auto.
 | `/sapientaste:deslop` | Improve an existing screen, with a before → after table |
 | `/sapientaste:animate` | Animation and interaction that feels native |
 | `/sapientaste:color` | Palette, accent, button colour, gradients |
-| `/sapientaste:assets` | Icons, illustrations and images in one style |
+| `/sapientaste:assets` | Finds where a picture belongs and gets it made: ChatGPT, then Higgsfield, then code |
 | `/sapientaste:check` | Review a screen before you call it done |
+| `/sapientaste:ready` | Is the app ready for the App Store? What Apple may reject, with fixes and review notes |
 | `/sapientaste:screen` | Fix what is on screen in the running app |
 | `/sapientaste:stage` · `calm` · `steady` | Group motion, less motion, no layout jumps |
 | `/sapientaste:remember` | Turn your corrections into house rules for the project |

@@ -150,8 +150,11 @@ the person already said what to fix.
    is a finding you REPORT as one question ("Your page is cream #FBF3E4; top apps use white. Keep it, or change it?",
    default keep), never a silent fix. Only stray one-off colours that are not on the Keep list are removed.
 3. Every interaction you touch → `sapientaste:animate`. Every empty picture slot, or icon standing in a picture slot →
-   art made in code first, through `sapientaste:assets` (illustration method asked once: code recommended, ChatGPT backup traced to SVG — assets §0).
+   `find_pictures` for this screen + `python3 $S/picture_check.py <app folder>`, then the picture through `sapientaste:assets` (asked once: 1 ChatGPT, 2 Higgsfield, 3 code — assets §0). In their app this is one line in the question of step 3, never a silent change.
    Copy you rewrite: length and tone from the closest references' `copy_pattern` (`study_screens`), in your own words.
+3b. A login, paywall, permission, AI or posting screen that lacks something Apple asks for (`python3 $S/store_check.py --rules
+   <login|paywall|permission|ai|feed>`) → ONE line at the end: "Apple may reject this: <what> (<rule>). Want me to add it?" Never add or
+   remove a feature in their app without the yes.
 4. One change per step, in order, and log each step as `N · before → after · why (axis from step 4b)`. Capture after
    every step and look again before the next one. A later step may undo an earlier one: write "undoes step N" and the
    reason. Never batch several findings into one rewrite.

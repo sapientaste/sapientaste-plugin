@@ -24,11 +24,8 @@ Opened from `sapientaste:design` only when its step or case comes up. Where SKIL
    with a step tracker's hero is a template). Open the best
    with `get_move`, and build it as the hero of the first screen at its `hero_share` (≈ 30 % or more of the first screen
    height): the treated number, scene, object, map or mascot the recipe gives, in the app's palette (colours are roles).
-   Its art: on the first build it is ALWAYS drawn in code (SwiftUI shapes / Canvas, react-native-svg / Skia, SVG /
-   Three.js / WebGL on the web), even when `build.route` says "generate". IF code cannot do it well (photoreal, a
-   complex character, a texture) → `sapientaste:assets` §3 "Image tool ask": once per project, ChatGPT (recommended)
-   · Higgsfield · Magnific, each with its link, plus one style-locked prompt; the code art stays until their image
-   is in `.sapientaste/drops/`. IF no move fits → write the screen's one bold idea yourself
+   Its art: a picture that must be made comes from the person's answer (ChatGPT, Higgsfield, or code: `sapientaste:assets` §0);
+   3D, charts and maps are built in code. IF no move fits → write the screen's one bold idea yourself
    (a treated hero number, a scene, an object, a map, a mascot) in the same recipe shape before building.
    Write `Visual move: <id> (<screen>)` in the profile.
    CALM BUDGET. The move does not license packing every fact onto the first screen. The first screen holds:
@@ -63,19 +60,21 @@ Opened from `sapientaste:design` only when its step or case comes up. Where SKIL
    Components: build them from the teardown. Open `get_component <name> section=<word>` (its default spec, or its
    `Checks`) only for a component the anchors do not show or that you are unsure of — a section, never the whole
    guide, and within the 3-section budget of step 3.
-6. Visual slots: `get_craft visuals` (the brief's `## Picture slots` already lists them). Mark each slot with its kind
-   and size and make it through `sapientaste:assets`. Needs a visual: welcome, onboarding, feature intro, empty state,
-   success, paywall, permission, product lists, profile photo. No visual: settings, forms, text lists.
-   First build (T1): EVERY slot is filled with art made in code in the app's stack (SwiftUI shapes / Canvas; Expo:
-   react-native-svg or Skia; web: SVG, Three.js or WebGL), in the app's palette. Never empty, never an icon in a
-   picture slot. Illustrations: the method question (code recommended, ChatGPT as backup, traced to SVG) is asked
-   when the first illustration is planned (`sapientaste:assets` §0 / brief Q-F); default code.
+6. Picture slots (T1): `find_pictures` with this screen (the brief's `## Picture slots` already lists them) says where a picture goes,
+   what it shows, its size, or that none belongs. Make each through `sapientaste:assets`: the app's own content first; a picture that
+   must be made → the one question (1 ChatGPT, 2 Higgsfield, 3 code; `sapientaste:assets` §0 / brief Q-F). No answer → stand-ins, said in
+   one line. Never empty, never an icon or emoji in a picture slot.
 6b. Copy: for every headline, button, helper line and empty-state text, take its length, tone and rhythm from the
    anchors' `copy_pattern` (returned by `study_screens` / the anchor: word count, structure and tone per block, e.g.
    «3 words · Sentence · ends ?»; the MCP serves patterns, never real words), and write it in your own words for THIS
    app (a 2–3 word button, a one-line helper, a short headline). Never paste a line.
    CHECK: every text on the screen is within ± 30 % of the matching pattern's word count; 0 lines copied.
 7. Build it with the build rules below.
+7b. App Store (T1 only for these screens: login, paywall, permission, AI that sends what people write, posting or chat):
+   `python3 $S/store_check.py --rules <login|paywall|permission|ai|feed>` → DRAW the missing part in (Restore, Terms, Privacy, price and
+   period, Sign in with Apple, Delete account, Report and Block), quiet and in the app's style. Then, under the finished screen, ONE
+   line in all: "Apple may reject this: <what, plain words> (<rule number>). I added it." Say each once per app; "leave it" → write it in
+   `.sapientaste/app-store.json` and don't repeat it. Any other screen, an idea or a sketch → 0 words about Apple.
 8. Every interaction on it → `sapientaste:animate` (it starts with `find_moments` for the screen, so the moments nobody
    asked for still get designed).
 9. Run `python3 $S/judge_probe.py <capture.png>` (our judgement, measured) and `sapientaste:check` on it. Fix every FAIL

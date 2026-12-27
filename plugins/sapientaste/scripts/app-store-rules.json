@@ -1,0 +1,384 @@
+{
+ "version": 1,
+ "source": "Apple App Review Guidelines",
+ "apple_last_updated": "2026-10-16",
+ "read_on": "2026-12-27",
+ "note": "Our own words, short. Apple's page is the rule. Nothing here promises approval.",
+ "rules": [
+  {
+   "id": "placeholder",
+   "guideline": "2.1",
+   "how": "code",
+   "title": "Unfinished text or a button that does nothing",
+   "why": "Apple wants a finished app: no placeholder text, empty links or dead buttons.",
+   "fix": "Finish it, or take it out of this version.",
+   "when": [
+    "any"
+   ],
+   "topic": "Unfinished text and dead buttons"
+  },
+  {
+   "id": "test-server",
+   "guideline": "2.1",
+   "how": "code",
+   "title": "The app talks to a test or local address",
+   "why": "The reviewer's phone can't reach your computer, so the app looks broken.",
+   "fix": "Use the live address in the release build.",
+   "when": [
+    "any"
+   ],
+   "topic": "Test or local addresses"
+  },
+  {
+   "id": "account-delete",
+   "guideline": "5.1.1(v)",
+   "how": "code",
+   "title": "People can make an account but can't delete it in the app",
+   "why": "If an app can create accounts, it must also let people delete them inside the app.",
+   "fix": "Add Delete account in Settings: say what is lost, confirm, delete, sign out. With Sign in with Apple, also cancel (revoke) the Apple token.",
+   "when": [
+    "login",
+    "settings"
+   ],
+   "topic": "Deleting an account in the app"
+  },
+  {
+   "id": "login-wall",
+   "guideline": "5.1.1(v)",
+   "how": "walk",
+   "title": "A login before people can use anything",
+   "why": "If the app has no real account features, people must be able to use it without a login.",
+   "fix": "Let people in first; ask for a login only where it is needed.",
+   "when": [
+    "login",
+    "onboarding"
+   ],
+   "topic": "Using the app before a login"
+  },
+  {
+   "id": "private-login",
+   "guideline": "4.8",
+   "how": "code",
+   "title": "Google or another social login, with no private login next to it",
+   "why": "An app with a social login must also offer one that can hide the person's email and doesn't track them, such as Sign in with Apple.",
+   "fix": "Put Sign in with Apple next to it, same size.",
+   "when": [
+    "login"
+   ],
+   "topic": "A private login next to social logins"
+  },
+  {
+   "id": "privacy-link",
+   "guideline": "5.1.1(i)",
+   "how": "code",
+   "title": "No privacy policy link inside the app",
+   "why": "Every app needs the link both in App Store Connect and easy to find inside the app.",
+   "fix": "Add a Privacy Policy row in Settings, and on the paywall if there is one.",
+   "when": [
+    "settings",
+    "paywall"
+   ],
+   "topic": "Privacy policy link in the app"
+  },
+  {
+   "id": "permission-text",
+   "guideline": "5.1.1(ii)",
+   "how": "code",
+   "title": "The text that explains a permission is missing or unclear",
+   "why": "The text must say clearly what you use it for. If it is missing, the app closes when it asks.",
+   "fix": "Say what the person gets, for example “Take photos of your meals to log them.”",
+   "when": [
+    "permission"
+   ],
+   "topic": "Texts that explain permissions"
+  },
+  {
+   "id": "too-much-access",
+   "guideline": "5.1.1(iii)",
+   "how": "code",
+   "title": "Asks for all photos or all contacts",
+   "why": "Where a picker is enough, Apple wants the picker instead of full access.",
+   "fix": "Use the system photo or contact picker, unless the app really works on the whole library.",
+   "when": [
+    "permission"
+   ],
+   "topic": "Access to all photos or contacts"
+  },
+  {
+   "id": "after-no",
+   "guideline": "5.1.1(iv)",
+   "how": "code",
+   "title": "Nothing for people who say no to a permission",
+   "why": "The app must respect a no and, where it can, offer another way.",
+   "fix": "Show what still works, and a button that opens Settings.",
+   "when": [
+    "permission"
+   ],
+   "topic": "What happens after no to a permission"
+  },
+  {
+   "id": "ai-consent",
+   "guideline": "5.1.2(i)",
+   "how": "code",
+   "title": "Sends what people write or upload to an AI service without asking",
+   "why": "You must say clearly that personal data goes to an outside AI, and get a yes first.",
+   "fix": "Before the first use: say which company gets what, with Allow and Not now. Not now must really send nothing.",
+   "when": [
+    "ai"
+   ],
+   "topic": "Asking before sending data to an AI"
+  },
+  {
+   "id": "tracking",
+   "guideline": "5.1.2(i)",
+   "how": "code",
+   "title": "Ad or tracking tools without Apple's tracking question",
+   "why": "Tracking people across apps needs Apple's own question first.",
+   "fix": "Ask with App Tracking Transparency before they start, or turn off tracking in those tools.",
+   "when": [
+    "ads"
+   ],
+   "topic": "Apple's tracking question"
+  },
+  {
+   "id": "outside-payment",
+   "guideline": "3.1.1",
+   "how": "code",
+   "title": "A way to pay that isn't Apple's",
+   "why": "Digital things used in the app must be sold with in-app purchase. Real goods and services are different, and some countries have exceptions.",
+   "fix": "Digital: use in-app purchase. Real goods or services: keep it and say so in the review notes.",
+   "when": [
+    "paywall",
+    "checkout"
+   ],
+   "topic": "Ways to pay outside Apple's"
+  },
+  {
+   "id": "restore",
+   "guideline": "3.1.1",
+   "how": "code",
+   "title": "No Restore Purchases",
+   "why": "People who already paid must be able to get it back on a new phone.",
+   "fix": "Add Restore Purchases on the paywall and in Settings.",
+   "when": [
+    "paywall",
+    "settings"
+   ],
+   "topic": "Restore Purchases"
+  },
+  {
+   "id": "paywall-price",
+   "guideline": "3.1.2(c)",
+   "how": "code",
+   "title": "The paywall doesn't show the price",
+   "why": "Before people subscribe, they must see what they get, the price and how often they pay.",
+   "fix": "Show the real price from the store with its period, bigger than any “free” text.",
+   "when": [
+    "paywall"
+   ],
+   "topic": "Price on the paywall"
+  },
+  {
+   "id": "paywall-links",
+   "guideline": "3.1.2",
+   "how": "code",
+   "title": "The subscription screen has no Terms and Privacy links",
+   "why": "Apps with subscriptions must link to both, in the app and on the store page.",
+   "fix": "Add Terms and Privacy under the button, readable and tappable.",
+   "when": [
+    "paywall"
+   ],
+   "topic": "Terms and Privacy where people subscribe"
+  },
+  {
+   "id": "odds",
+   "guideline": "3.1.1",
+   "how": "code",
+   "title": "Paid random items without the odds",
+   "why": "The chance of getting each item must be shown before people pay.",
+   "fix": "Show the odds next to the price.",
+   "when": [
+    "shop"
+   ],
+   "topic": "Odds for paid random items"
+  },
+  {
+   "id": "posting",
+   "guideline": "1.2",
+   "how": "code",
+   "title": "People can post, but safety tools are missing",
+   "why": "Apps where people post need a filter, a way to report, a way to block and a contact.",
+   "fix": "Add Report and Block on every post and profile, a word filter, and a contact address.",
+   "when": [
+    "feed",
+    "chat",
+    "profile"
+   ],
+   "topic": "Safety tools where people post"
+  },
+  {
+   "id": "own-rating",
+   "guideline": "5.6.1",
+   "how": "code",
+   "title": "Your own rating pop-up",
+   "why": "Asking for a rating must use Apple's own pop-up.",
+   "fix": "Use Apple's review request after a good moment, never before.",
+   "when": [
+    "success",
+    "settings"
+   ],
+   "topic": "Asking for a rating"
+  },
+  {
+   "id": "other-platforms",
+   "guideline": "2.3.10",
+   "how": "code",
+   "title": "Mentions another phone platform",
+   "why": "The app and its store page must not show other mobile platforms.",
+   "fix": "Take the words or logo out of the iPhone version.",
+   "when": [
+    "any",
+    "store"
+   ],
+   "topic": "Names of other phone platforms"
+  },
+  {
+   "id": "forced-notifications",
+   "guideline": "4.5.4",
+   "how": "walk",
+   "title": "The app can't be used without notifications",
+   "why": "Notifications must be a choice.",
+   "fix": "Let people go on after Not now.",
+   "when": [
+    "permission",
+    "onboarding"
+   ],
+   "topic": "Using the app without notifications"
+  },
+  {
+   "id": "crowded",
+   "guideline": "4.3(b)",
+   "how": "idea",
+   "title": "A kind of app the App Store already has many of",
+   "why": "Apple won't take new ones of some kinds unless they are truly different or better.",
+   "fix": "Name one thing the others don't do, make it the heart of the app, and say it in the review notes. A nicer look alone is not enough.",
+   "when": [
+    "idea"
+   ],
+   "topic": "Is it different enough from similar apps?"
+  },
+  {
+   "id": "too-thin",
+   "guideline": "4.2",
+   "how": "idea",
+   "title": "Looks like a website in an app",
+   "why": "The app must do more than show a website.",
+   "fix": "Build the main screens natively and add something only a phone app can do.",
+   "when": [
+    "idea"
+   ],
+   "topic": "More than a website in an app"
+  },
+  {
+   "id": "copycat",
+   "guideline": "4.1",
+   "how": "idea",
+   "title": "Name, icon or look too close to a known app",
+   "why": "Apple rejects copies, and names or icons of other brands.",
+   "fix": "Change the name, icon and main screen until nobody could mix them up.",
+   "when": [
+    "idea",
+    "icon"
+   ],
+   "topic": "Could it be mistaken for a known app?"
+  },
+  {
+   "id": "sensitive",
+   "guideline": "1.3 / 1.4.1",
+   "how": "idea",
+   "title": "Health claims, or made for children",
+   "why": "These apps have extra rules and a stricter review.",
+   "fix": "Health: say where the numbers come from and tell people to ask a doctor. Children: no tracking, no outside links without a parent.",
+   "when": [
+    "idea"
+   ],
+   "topic": "Health claims and apps for children"
+  }
+ ],
+ "ask": [
+  {
+   "id": "demo-login",
+   "guideline": "2.1",
+   "when": "account",
+   "text": "Is there a working demo login for Apple's reviewer? Type it in App Store Connect, not here."
+  },
+  {
+   "id": "support",
+   "guideline": "1.5",
+   "when": "any",
+   "text": "Does your support link open a page where people can reach you?"
+  },
+  {
+   "id": "rights",
+   "guideline": "2.3.9",
+   "when": "any",
+   "text": "Do you have the right to use every picture, font, sound and name in the app?"
+  },
+  {
+   "id": "age",
+   "guideline": "2.3.6",
+   "when": "any",
+   "text": "Did you answer the age rating questions for what the app really shows?"
+  },
+  {
+   "id": "privacy-answers",
+   "guideline": "5.1.1",
+   "when": "any",
+   "text": "Do the App Privacy answers and the privacy policy link in App Store Connect match what the app collects?"
+  },
+  {
+   "id": "store-pictures",
+   "guideline": "2.3.3",
+   "when": "any",
+   "text": "Do the store screenshots show the app in use, not only a title or login screen?"
+  }
+ ],
+ "after_rejection": [
+  {
+   "guideline": "2.1(b)",
+   "title": "Apple couldn't find or test a purchase",
+   "why": "Every purchase set up in App Store Connect must work and be visible to the reviewer.",
+   "fix": "Send the purchases together with the build, and say in the review notes where each one is."
+  },
+  {
+   "guideline": "2.3.1",
+   "title": "Hidden or unexplained features",
+   "why": "New features must be named one by one in the review notes. A general line is not enough.",
+   "fix": "List each new feature and how to open it. Take out hidden test menus."
+  },
+  {
+   "guideline": "2.3.7",
+   "title": "Name, subtitle or keywords",
+   "why": "No other brands, prices or words that don't belong there, and a name of 30 characters at most.",
+   "fix": "Change them in App Store Connect. That needs no new build."
+  },
+  {
+   "guideline": "2.5.1",
+   "title": "A system feature used for something else",
+   "why": "Only public features, used for what they are made for.",
+   "fix": "Take out the one Apple names, or use it for its real purpose and say so in the app description."
+  },
+  {
+   "guideline": "4.3(a)",
+   "title": "Looks like the same app sent more than once",
+   "why": "Apple doesn't want several near-copies of one app. Apps from a template or shared code can look like that too.",
+   "fix": "Put the versions into one app. If it is really your own, say what is different and show it on the first screens."
+  },
+  {
+   "guideline": "5.2.1",
+   "title": "Someone else's name, picture or music",
+   "why": "You need permission for other people's protected work.",
+   "fix": "Take it out, or attach the written permission in App Store Connect."
+  }
+ ]
+}

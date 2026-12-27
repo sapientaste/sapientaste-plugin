@@ -101,7 +101,7 @@ IF the person corrected your work in this session → end with one line: "Save t
 21. T1 · Did the job start from `.sapientaste/brief.md` (step 0), with 0 questions the brief already answered?
 22. T1 · Order of authority: does every profile decision name its source, with model fallback only where < 3 close
     references remained after research? Push-back: said at most once per topic, and the person's final choice applied?
-23. T1 · First build: is every picture slot filled with code-made art (0 empty, 0 icons), and was the illustration-method question
-    (code first, ChatGPT backup) asked once, with every ChatGPT image traced to SVG?
+23. T1 · Does every slot `find_pictures` names hold its picture (0 empty, 0 icons, 0 emoji), and was the picture question (1 ChatGPT,
+    2 Higgsfield, 3 code) asked once and answered by the person, or the stand-ins named as stand-ins?
 24. T1 · Was 0 install or setting asked for before the key screen was shown (step 8c)?
 25. T2 · Is every text written to the length and tone of the anchors' `copy_pattern`, in new words (step 8 item 6b)?

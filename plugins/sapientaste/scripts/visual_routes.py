@@ -1,28 +1,33 @@
 #!/usr/bin/env python3
-"""Sapientaste · which ways can THIS setup make pictures? Prints the routes in the order to use them.
+"""Sapientaste · which ways can THIS setup make pictures? Prints them in the order to offer: ChatGPT, Higgsfield, code.
 
-  python visual_routes.py [--tools "comma list of the agent's own tool names"]
+  python3 visual_routes.py [--tools "comma list of the agent's own tool names"]
 
-The agent passes its own tool names (it knows them; a script can't see them) so routes 1–2 can be detected:
-  1 native   the AI tool generates images itself (Codex / ChatGPT image tool: a tool named like image_gen / imagegen)
-  2 mcp      a connected image service (tool names containing higgsfield, recraft, fal, replicate, … generate_image)
-  3 browser  a browser the agent can drive (claude-in-chrome / built-in browser tools) → the person's own
-             ChatGPT / Higgsfield / Magnific tab, signed in by them
-  4 code     ALWAYS available: style_preview.py draws real style options in the app's palette (no network, no key)
-Show the person the route that will be used and, for 1–3, that it uses THEIR account / credits — ask before the first call.
+The agent passes its own tool names (it knows them; a script can't see them). Codex on this computer is found by itself:
+its built-in image tool makes the picture with the person's ChatGPT plan. Ask the person ONCE which one to use
+(sapientaste:assets part 0), with all three choices; the first use needs their yes, it is their account.
 """
-import json, os, sys
+import json, shutil, subprocess, sys
 
-tools = ""
-if "--tools" in sys.argv:
-    tools = sys.argv[sys.argv.index("--tools") + 1].lower()
-routes = []
-if any(t in tools for t in ("image_gen", "imagegen", "generate_image_native", "dall")) and "mcp__" not in tools.split("image_gen")[0][-6:]:
-    routes.append({"route": "native", "how": "use your own image tool: 3–6 style options from the style prompts"})
-mcp = [t for t in tools.split(",") if t.strip().startswith("mcp__") and any(s in t for s in ("higgsfield", "recraft", "fal", "replicate", "ideogram", "magnific")) and ("generate" in t or "image" in t)]
-if mcp:
-    routes.append({"route": "mcp", "how": f"connected image service: {mcp[0].strip()} (uses the person's credits — ask first)"})
-if any(s in tools for s in ("claude-in-chrome", "claude_browser", "browser_navigate", "computer_use", "playwright")):
-    routes.append({"route": "browser", "how": "open the person's own ChatGPT (https://chatgpt.com), Higgsfield (https://higgsfield.ai) or Magnific (https://magnific.ai) tab (they sign in), type the style prompt with the browser tool (never the clipboard), save with the page's download button and look only in ~/Downloads"})
-routes.append({"route": "code", "how": "style_preview.py --palette <app hexes> → 6 code-drawn styles (always works)"})
-print(json.dumps({"never": "the person's clipboard (no copy, paste, read or write) and searching their home or other apps' folders for a file", "first_build": "code (always: every picture slot is drawn in code first)", "use_after_image_tool_ask": routes[0]["route"], "routes": routes}, indent=1))
+tools = sys.argv[sys.argv.index("--tools") + 1].lower() if "--tools" in sys.argv and sys.argv.index("--tools") + 1 < len(sys.argv) else ""
+names = [t.strip() for t in tools.split(",") if t.strip()]
+
+
+def codex_ready():
+    if not shutil.which("codex"): return False
+    try: r = subprocess.run(["codex", "login", "status"], capture_output=True, text=True, timeout=15)
+    except Exception: return False
+    return r.returncode == 0 and "not logged" not in (r.stdout + r.stderr).lower()
+
+
+own = next((t for t in names if not t.startswith("mcp__") and any(k in t for k in ("image_gen", "imagegen", "image_generation", "generate_image", "dall"))), None)
+hf = next((t for t in names if "higgsfield" in t and "generate" in t), None)
+other = next((t for t in names if t.startswith("mcp__") and any(k in t for k in ("recraft", "fal", "replicate", "ideogram", "magnific")) and ("generate" in t or "image" in t)), None)
+if own: gpt = dict(ready=True, how=f"your own image tool ({own}): nothing to connect" + (" (in Codex this is ChatGPT's)" if "gen" in own else ""))
+elif codex_ready(): gpt = dict(ready=True, how='through Codex on this computer: codex exec --skip-git-repo-check -s workspace-write "Use your built-in image tool once, not code. Save it as <absolute path>.png. <prompt>" < /dev/null (about 1 minute a picture)')
+else: gpt = dict(ready=False, how="they paste the prompt at https://chatgpt.com and save the picture as .sapientaste/drops/<slot>.png")
+hig = dict(ready=True, how=f"connected: {hf} (their credits)") if hf else dict(ready=False, how="add the MCP server https://mcp.higgsfield.ai/mcp (Claude Code: claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp, then /mcp to sign in; paid plan), or they paste the prompt at https://higgsfield.ai")
+out = [dict(choice=1, tool="ChatGPT", **gpt), dict(choice=2, tool="Higgsfield", **hig)]
+if other: out.append(dict(choice="also", tool="their connected image tool", ready=True, how=other))
+out.append(dict(choice=3, tool="code", ready=True, how="style_preview.py --palette <app hexes>: simple shapes and 3D only, plainer; also the stand-in while there is no answer"))
+print(json.dumps(dict(ask="1) ChatGPT (recommended) 2) Higgsfield 3) code. Ask once, never pick code for them.", ways=out, never="the person's clipboard, or searching their home or other apps' folders for a file"), indent=1))
