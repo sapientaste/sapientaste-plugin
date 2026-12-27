@@ -195,7 +195,7 @@ Order of authority: the person's own art and words > this skill > your own defau
 
       | Slot kind | Size, aspect | Background |
       |---|---|---|
-      | welcome / onboarding hero, empty state, success, paywall art, mascot pose | 2048 × 2048 px, 1:1 | ChatGPT: "transparent background PNG"; Higgsfield: "plain white #FFFFFF background" |
+      | welcome / onboarding hero, empty state, success, paywall art, mascot pose | 2048 × 2048 px, 1:1 | ChatGPT: "transparent background PNG"; Higgsfield: settings `background: transparent`, `output_format: png`, and "transparent background, no ground, no shadow" in the prompt |
       | product packshot | 2048 × 2048 px, 1:1 | plain white `#FFFFFF`, "no shadow" (the code adds the contact shadow) |
       | full-bleed photo hero | 1152 × 2048 px, 9:16 | the scene itself; "quiet area in the top third for text" |
       | wide banner or card art | 2048 × 1152 px, 16:9 | plain white `#FFFFFF` |
@@ -203,6 +203,13 @@ Order of authority: the person's own art and words > this skill > your own defau
    4. Several slots need generated art → one prompt per slot in the same message, same skeleton, only the subject
       changes, each with its own file name.
    Higgsfield MCP (`generate_image_batch`), when connected and the person agreed to use it: at most 8 images per call.
+   Per picture: `model: auto`, `use_case: illustration` (`characters` for a mascot), `aspect_ratio: 1:1`, `background:
+   transparent`, `output_format: png`. Say the price first (`estimate_image_cost`; measured: 0.75 credits a picture, 30 s,
+   2048 px). Then `jobs_wait`, and download each `result_url` into the project with `curl -o`; never link to it.
+   Then, BEFORE you open any of them, run `~/.sapientaste/venv/bin/python $S/trim_art.py <files>`, whatever tool made them: it proves the
+   picture is transparent, clears the colour hidden under it and trims the wide empty margin that makes art look too
+   small. A grey or white background in your image viewer is not proof: some viewers ignore transparency, so trust the
+   script, never pay for the picture again. Place the art whole (`contain`, `scaledToFit`), never cropped. CHECK: the art itself, not its empty frame, has the size find_pictures gives.
    The account runs 8 jobs at a time; jobs 9 and up in the same call are refused (no charge, but no image). 26 images →
    4 calls of 8, 8, 8, 2. Wait for a call's jobs (`jobs_wait`) before sending the next.
 4. **Drops → the slot.** WHEN a file appears in `.sapientaste/drops/` (or the person says "done") → DO, per file:
