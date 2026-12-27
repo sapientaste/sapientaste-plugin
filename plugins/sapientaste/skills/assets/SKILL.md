@@ -55,8 +55,8 @@ these three choices in this order (the client's question tool if it has one; `sa
 | ChatGPT, and Codex is on this computer (`codex login status` says logged in) | `codex exec --skip-git-repo-check -s workspace-write "Use your built-in image tool once, not code. Save it as <absolute path>.png. <prompt>" < /dev/null` (about 1 minute a picture, their ChatGPT plan) |
 | ChatGPT, no Codex | give the prompt; they paste it at https://chatgpt.com and save the picture as `.sapientaste/drops/<slot>.png` |
 | Higgsfield | its MCP is connected → use it. Else: `claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp`, then `/mcp` to sign in (other agents: add that address as an HTTP MCP server; a paid plan is needed). Not possible → they paste the prompt at https://higgsfield.ai |
-No box around a picture: the tool's white is not the page's white → cut the background out (§3b item 7; on a white HTML page
-`mix-blend-mode: multiply`), look at the edges at 200 %; 0 watermarks, nothing
+No box around a picture: the tool's white is 253 or 254, not 255, and shows as a faint square → cut the background out (§3b
+item 7); on a white HTML page `filter: brightness(1.04)` on the picture (a multiply blend does not fix it); 0 watermarks, nothing
 cut off; each list item its own picture, never a crop of a group picture; export at 3× the shown size.
 CHECK: the question was asked once, with all three choices in this order; 0 icons or emoji in a picture slot; 0 code
 drawings shown as finished art without their answer.
