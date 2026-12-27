@@ -42,10 +42,18 @@ these three choices in this order (the client's question tool if it has one; `sa
   built in here"): `visual_routes.py` (§1b) names your route.
 - Write `Pictures by: ChatGPT | Higgsfield | code | <their tool> (<date>, their words)` in the profile. An old
   `Illustration method: code` line that the person never answered themselves does not count: ask once.
-- No answer, or they are away (quick jobs too): you have an image tool of your own (Codex, Grok: `image_gen`) → make them with it,
+- No answer, they are away, or they said "you decide" / "take your recommendation" (quick jobs too): you have an image tool of your own (Codex, Grok: `image_gen`) → make them with it,
   that is choice 1 with nothing to connect. Else a simple code drawing in each slot as a stand-in, the ready prompt per picture in
   `.sapientaste/art-prompts.md`, and the last line of your reply: "The pictures are stand-ins. Connect ChatGPT or
   Higgsfield and I swap them in." Write `Pictures by: stand-ins, not answered`.
+- The tool runs out half-way (daily limit, 429, no credits): never draw the rest in code. Make the hero first, then the rows on the first
+  screen. Then show only things that already have a picture (sample plants, dishes, trips: pick those), reuse the finished hero for a state that
+  has none, never put one thing's picture under another thing's name (leave that thing out, or show its name alone), save the open prompts in `.sapientaste/art-prompts.md`, and end with: "<n> pictures are still missing, <tool> is out until
+  <time>. ChatGPT or Higgsfield can make them now."
+- "It must move", "it changes with the state", "dark mode" and "sharper" are no reasons for code: move the finished picture, make one per
+  state and cross-fade, keep the background transparent.
+- Your tool gives no transparency (Google's does not) → ask for "a plain pure white background, no shadow, no ground", then
+  `python3 $S/trim_art.py --cut-white <picture>.png` cuts it out and trims it.
 - No question needed for: their own photos, covers, logos and faces · 3D objects · charts, rings, routes · a sample
   alert, screen or widget · gradients.
 **Connect it for them, after the yes** (you do the steps; signing in is theirs):
@@ -78,7 +86,7 @@ CHECK: 0 offers before the first design was shown; ≤ 1 offer per project; ever
 **Flat-mascot depth.** WHEN a flat mascot or
 character gets depth → DO exactly: 2 cel-shadow tones (mid + deep, each = body − the body shifted toward the light,
 cut with skia-pathops DIFFERENCE, kept inside the body) + 1 soft ground shadow — only when the person asks for depth: the owner's newer
-rule is that mascots are flat, with no shadow. Objects and scenes follow `get_craft drawn-art` "Drawing a hero in code". NEVER white gloss, glint, rim light or
+rule is that mascots are flat, with no shadow. Objects and scenes follow `get_craft drawn-art` "The hero picture". NEVER white gloss, glint, rim light or
 bounce light (they read as AI glow). Sparks / action marks = ONE even radial burst from the hand or the source, at
 equal angles (e.g. 3 dashes at −125°, −85°, −45°, r 15 → 24 pt), growing out of it — never a stray dash at another
 angle. CHECK: 0 white highlight layers; 2 shadow tones; every spark on the same radial pattern.
@@ -255,9 +263,9 @@ Order of authority: the person's own art and words > this skill > your own defau
 
 ## 3b. Sets of generated art (several drawings that must match) — do it this way
 1. Generate ONLY the organic part of each drawing (the plant's leaves, the character, the food), with one fixed anchor
-   in the prompt: "all stems meet at one point at the bottom centre; no pot, no ground, no shadow". Use the same
+   in the prompt: "all stems meet at one point at the bottom centre; no pot, no ground, no shadow", and the shared pot or plate ONCE, as its own picture. Use the same
    prompt skeleton for every item; change only the subject.
-2. Draw every repeated or moving part in code (pot, plate, frame, gauge, badge): it is then identical across the set,
+2. A shared pot or plate is that one picture, placed under every item. Only geometric moving parts are code (frame, gauge, ring, water line): each is then identical across the set,
    takes the palette tokens, and can animate (a water line, a fill, a ring).
 3. Single-colour art (line art, silhouettes): trace it as ONE colour and ship it as a template vector tinted with the
    `ink` token. Dark mode then works with no second asset.

@@ -34,7 +34,7 @@ the first sketch. Everything else has its moment:
 | any home or key screen, first of all | `get_craft use-plan` |
 | a home or key screen is led by a picture | `get_craft picture-homes`, before the directions |
 | you choose the colours of a new app | `sapientaste:color` |
-| you draw the hero | `get_craft drawn-art`, section "Drawing a hero in code" |
+| you make the hero picture | `sapientaste:assets` §0 (who makes it), then `get_craft drawn-art`, section "The hero picture" |
 | a whole app or flow: its one special interaction, its tokens | `full/signature-and-system.md` |
 | onboarding | `full/onboarding.md` |
 | a component you are unsure of, while building it | `get_component <name>` with a `section` |
@@ -72,12 +72,15 @@ Draw three directions as ONE picture (`python3 $S/direction-board.py board.json 
 - One of each composition in `get_craft picture-homes`: A scene on top · B answer on colour · C the whole screen is the place. The
   subject or the viewpoint changes too. (Their own reference pictures → keep the reference's composition and how it is drawn, and
   change subject, room and pose.)
-- Each is one you would be happy to build. No weak stand-ins.
+- Each is one you would be happy to build. The art in them is a SKETCH to choose from; it never goes into the app.
 - Every frame carries the whole use plan: the same actions, placed differently. Do the use test on each, drop the ones that fail, then pick by eye, not by order. Write why it wins, and what you take from the other two.
 
 ### 4. Build the picture first
-1. Decide the seven things in "Drawing a hero in code", then draw it at its real size, in light and dark. Take real care here:
-   this is what the person will remember.
+1. **An image tool makes it, not you in code (T1).** Read `Pictures by:` in the profile; no answer yet → ask now (`sapientaste:assets` §0).
+   Nobody to ask, or "you decide" → your own image tool. No image tool at all → a code stand-in, said in your last line. It ran
+   out half-way (limit, 429) → show only things that already have a picture and say what is missing, never the rest in code, never a wrong picture under a name. Motion, states
+   and dark mode are no reason for code. Turn the seven things in "The hero picture" into the prompt, clean the result, place it,
+   and look at it in light and dark. Take real care here: this is what the person will remember.
 2. **Colour.** The page is white or black and the interface stays quiet: neutral greys, one main colour. The picture is free
    to be the real thing, in its real colours. They stay inside it. The main colour may come from the picture's subject, never from
    a wall or a prop you added; no colour there passes → the category row of the colour guide.

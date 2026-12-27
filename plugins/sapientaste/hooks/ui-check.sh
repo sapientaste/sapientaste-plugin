@@ -11,6 +11,8 @@ files=$(printf '%s' "$input" | grep -o '"file_path" *: *"[^"]*"' | sed 's/.*: *"
 [ -z "$files" ] && files=$(printf '%s' "$input" | grep -o '\*\*\* \(Add\|Update\) File: [^\\"]*' | sed 's/.*File: //')
 [ -z "$files" ] && exit 0
 out=''
+IFS='
+'  # one path per line: a folder name may hold spaces ("My App")
 for f in $files; do
   [ -f "$f" ] || continue
   case "$f" in
@@ -52,6 +54,16 @@ for f in $files; do
       ;;
     *) continue ;;
   esac
+  # a picture must be made and nobody was asked who makes it (2026-12-27)
+  own="${CLAUDE_PROJECT_DIR:-$PWD}/.sapientaste"
+  if [ -f "$own/brief.md" ] && grep -qiE '^.*art: .*made' "$own/brief.md" && ! grep -qi 'pictures by:' "$own/profile.md" 2>/dev/null; then
+    hits="$hits\\n  - T1 ASK NOW: this app needs made pictures and nobody was asked who makes them. Stop and ask one question: 1 ChatGPT (recommended), 2 Higgsfield, your own image tool if you have one, 3 code (plain). Write the answer in .sapientaste/profile.md as Pictures by: (answer)"
+  fi
+  # a picture drawn as curves in code, and the person never picked code for the pictures (2026-12-27)
+  curves=$(grep -o -E 'add(Quad)?Curve\(|quadraticCurveTo|bezierCurveTo|[^a-z]d="M[^"]*[CcQqSs]' "$f" 2>/dev/null | wc -l | tr -d ' ')
+  if [ "${curves:-0}" -ge 8 ] && ! grep -qiE '^[-* ]*(\*\*)?Pictures by:(\*\*)? *code' "${CLAUDE_PROJECT_DIR:-$PWD}/.sapientaste/profile.md" 2>/dev/null; then
+    hits="$hits\\n  - T1 PICTURE DRAWN IN CODE ($curves curves): a plant, person, animal, food, object or scene is made by an image tool. Ask once (1 ChatGPT, 2 Higgsfield, 3 code); nobody answers = your own image tool. Then replace this drawing with the picture. A chart, ring, route or plain shape is fine: leave it"
+  fi
   [ -n "$hits" ] && out="$out\\n$(basename "$f"):$hits"
 done
 [ -z "$out" ] && exit 0
