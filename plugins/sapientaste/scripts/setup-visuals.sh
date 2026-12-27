@@ -19,7 +19,7 @@
 HOME_DIR="$HOME/.sapientaste"; VENV="$HOME_DIR/venv"; NODE_DIR="$HOME_DIR/node"; BIN="$HOME_DIR/bin"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PY="${SAPIENTASTE_PY:-$VENV/bin/python}"
-PKGS="pillow numpy scipy vtracer resvg-py"
+PKGS="pillow numpy scipy 'vtracer<1' resvg-py"   # vtracer 1.x dropped convert_image_to_svg_py (2026-12-25); quoted, the line is printed for a shell
 DETAIL=0; for a in "$@"; do [ "$a" = "--detail" ] && DETAIL=1; done
 DPKGS="skia-pathops shapely"
 missing=""
