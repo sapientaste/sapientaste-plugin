@@ -1,7 +1,7 @@
 {
   "name": "sapientaste",
-  "version": "0.8.5",
-  "description": "Design taste for AI-built mobile apps: /design, /deslop, /animate, /color, /assets, /check, /ready, /stage, /calm, /steady, /remember, backed by 231 real iOS apps (6,555 screens) and 1,203 real interactions.",
+  "version": "0.8.6",
+  "description": "Your AI-built app looks like every other AI-built app. Sapientaste fixes that: it plans each screen, picks the colours, adds native motion and checks everything before you see it. Start with /design for a new screen or /deslop to fix one you have.",
   "author": {
     "name": "Sapientaste",
     "url": "https://sapientaste.com"

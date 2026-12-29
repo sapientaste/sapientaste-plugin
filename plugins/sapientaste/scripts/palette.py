@@ -11,7 +11,7 @@ every model. Pure Python, no installs.
   are, never rebuilt; another --primary is refused until the person said yes (keep_check.py allow).
   options: --neutral pure|cool   --brand (the person's own brand colour: skips the never-list)   --json
 
-What it decides (rules from craft guide `colour-system`, measured on 6,555 screens of 231 apps):
+What it decides (rules from craft guide `colour-system`):
   page / surface / hairline / ink  = pure neutral greys (never cream, beige, sand or any warm tint)
   primary                           = the one action + selection colour (or neutral black / white)
   secondary                         = the primary's complement when that hue is allowed, else the measured pair
@@ -94,7 +94,7 @@ def klass(hexc):
 
 # Secondary hue for each primary family. First choice = the complement (hue + 180°) when it lands on an allowed
 # family. Green, lime and teal have complements inside the never-list (purple / pink), so they use the pair that real
-# apps use most (measured in real apps: green + orange, green + blue, lime + blue, teal + red).
+# apps use most (green + orange, green + blue, lime + blue, teal + red).
 MEASURED_PAIR = {"green": 55, "lime": 262, "teal": 28}
 # Natural lightness / strength of a secondary fill per family (bright, readable with a dark label or as art).
 SEC_LC = {"red": (0.66, 0.20), "orange": (0.77, 0.17), "yellow": (0.87, 0.17), "lime": (0.86, 0.19),

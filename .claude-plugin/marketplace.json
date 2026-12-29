@@ -6,7 +6,7 @@
     {
       "name": "sapientaste",
       "source": "./plugins/sapientaste",
-      "description": "Design, deslop, motion, colour, assets and checks for AI-built apps, from 231 real iOS apps (6,555 screens) and 1,203 real interactions.",
+      "description": "Makes apps built with AI look designed, not generated: better screens, colours, pictures and motion, checked before you see them.",
       "category": "design"
     }
   ]

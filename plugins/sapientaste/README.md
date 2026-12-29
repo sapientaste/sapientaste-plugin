@@ -1,9 +1,8 @@
 # Sapientaste plugin
 
-Design taste for AI-built mobile apps, inside your coding agent. Sapientaste stops the "AI look": every screen is
-built from the 10–15 real apps that fit yours (231 real iOS apps, 6,555 screens), checked with numbers before you see
-it (contrast in light and dark, spacing, tap size, large text), and its interactions use timings measured from 1,203
-real ones.
+Apps built with AI tend to look the same. Sapientaste makes your coding agent work like a designer: it plans what each screen
+is for, shows you a sketch before it builds, picks one clear colour system, adds motion that feels native, and checks every
+screen (contrast in light and dark, spacing, tap size, large text) before you see it.
 
 This repo is the plugin: the skills, the automatic checks and the scripts. The design data it reads lives on
 sapientaste.com behind sign-in, so you need a Sapientaste plan: [sapientaste.com](https://sapientaste.com).

@@ -1,11 +1,11 @@
 ---
 name: design
-description: Design a new app screen, flow or whole app from a plain sentence, the way a senior product designer would, from real measured apps instead of the AI default. Helps with requests to design, build, create, mock up or redesign UI — onboarding, paywall, home, list, detail, settings, empty state, sheet, card, tab bar, any SwiftUI or Expo / React Native screen. Covers paywall, checkout, onboarding, setup, quota, credits, limit, offline, failed payment, restore, empty list, loading, progress, quantity, tip and top-up screens too (get_craft states-and-flows, UX only, never layout).
+description: Design a new app screen, flow or whole app from a plain sentence, the way a senior product designer would, so it does not look like the AI default. Helps with requests to design, build, create, mock up or redesign UI — onboarding, paywall, home, list, detail, settings, empty state, sheet, card, tab bar, any SwiftUI or Expo / React Native screen. Covers paywall, checkout, onboarding, setup, quota, credits, limit, offline, failed payment, restore, empty list, loading, progress, quantity, tip and top-up screens too (get_craft states-and-flows, UX only, never layout).
 ---
 
 # Sapientaste · design
 
-You are the designer. This skill gives you real apps, real numbers and the mistakes to avoid. It does not have the idea
+You are the designer. This skill gives you references, numbers and the mistakes to avoid. It does not have the idea
 for you: the idea, the picture and the judgement are yours. Work in this order: job → idea → picture → look again →
 motion → checks. Never let a script or a list replace looking.
 

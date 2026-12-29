@@ -1,6 +1,6 @@
 interface:
   display_name: "Design"
-  short_description: "A new screen, flow or app, from real apps"
+  short_description: "A new screen, flow or app from one sentence"
   default_prompt: "Use $design to design the onboarding for my habit app."
   icon_small: assets/icon.png
   icon_large: assets/icon.png

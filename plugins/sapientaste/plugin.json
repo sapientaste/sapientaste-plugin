@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "sapientaste",
-  "version": "0.8.5",
-  "description": "Design taste for AI-built mobile apps: design, deslop, motion, colour, assets and checks, backed by 231 real iOS apps (6,555 screens) and 1,203 real interactions.",
+  "version": "0.8.6",
+  "description": "Your AI-built app looks like every other AI-built app. Sapientaste fixes that: it plans each screen, picks the colours, adds native motion and checks everything before you see it.",
   "author": {
     "name": "Sapientaste",
     "url": "https://sapientaste.com"
@@ -24,7 +24,7 @@
       "interface": {
         "displayName": "Sapientaste",
         "shortDescription": "Design taste for AI-built mobile apps",
-        "longDescription": "Stops the AI look. Every screen is built from the 10–15 real apps that fit yours, checked with numbers (contrast, spacing, tap size, large text, dark mode) before you see it, with native motion measured from real interactions.",
+        "longDescription": "Apps built with AI often look the same: random colours, too much text, no feeling. Sapientaste makes your agent work like a designer. It plans what each screen is for, shows you a sketch first, picks one clear colour system, adds native motion, and checks contrast, spacing, tap size, large text and dark mode before you see it. It also finds what Apple may reject before you submit.",
         "developerName": "Sapientaste",
         "category": "Design",
         "websiteURL": "https://sapientaste.com",
