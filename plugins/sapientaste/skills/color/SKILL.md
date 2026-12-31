@@ -85,7 +85,8 @@ scheme A + pills and write the line.
    - Scheme B: `python3 $S/palette.py --primary "#HEX" --pair none`
    - Scheme C: `python3 $S/palette.py --primary "#HEX"` (a pair copied from a reference: add `--secondary "#HEX"`)
    - IF it prints `RESULT: FAIL` → change the colour it names and run it again. Do not continue on a FAIL.
-5. Copy every printed token into ONE theme file with the same names (light and dark): `page, surface, surface2,
+5. Copy the printed tokens into ONE theme file with the same names: the column of the app's one mode (both columns only when the
+   profile says `Appearance: light + dark`; adding the other later = paste its column): `page, surface, surface2,
    hairline, ink, ink2, ink3, primary, onPrimary, primaryTint, primaryShade, secondary, onSecondary, secondaryShade,
    success, warning, error`. No other colour value may appear anywhere else in the code.
 6. Write into `.sapientaste/profile.md`:
@@ -108,7 +109,7 @@ scheme A + pills and write the line.
 
 8. Colour budget per screen (coloured area, photos excluded): settings / forms ≤ 6 %; lists ≤ 8 % (room for a pinned mini-cart bar); home / detail / empty
    ≤ 20 %; onboarding / paywall / success ≤ 45 %. A full coloured page only for splash or a reward moment.
-9. After building each screen, on a screenshot in light AND dark:
+9. After building each screen, on a screenshot in each mode the app HAS (never build dark mode just for this check):
    `python3 $S/colour_check.py <screenshot.png> --type <settings|list|form|home|detail|empty|onboarding|paywall|success> --primary "#HEX" --secondary "#HEX" [--content "#HEX"]`
    IF the art uses a content-true colour (leaf green, skin in a portrait) → write it in the profile and pass it as
    `--content "#HEX"`, so flat art in that colour is counted as art, not as a UI fill.
@@ -125,7 +126,7 @@ scheme A + pills and write the line.
 
 ## Checks before reporting (all must be yes)
 1. `palette.py` printed `RESULT: PASS` for the colours in the theme file.
-2. `colour_check.py` printed `RESULT: PASS` on every screen, light and dark.
+2. `colour_check.py` printed `RESULT: PASS` on every screen, in each mode the app has.
 3. The profile has the `Colour scheme:` line with a source for each colour.
 4. There is exactly one main button per screen and it uses `primary` (or neutral in scheme A).
 5. `secondary` appears only in tags, highlights, hero blocks, charts and art.

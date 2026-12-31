@@ -82,7 +82,7 @@ Ask: "Polish only, refresh, or a new theme?" Recommend `polish`. IF no answer â†
   interaction with a `find_motion` clip or pick id.
 
 ### Step 4 â€” Measure the screen now ("before").
-Run the app and take a capture (`sh $S/sim-shot.sh`), light and dark. Write these numbers:
+Run the app and take a capture (`sh $S/sim-shot.sh`), in each mode the app already has (never add one). Write these numbers:
 1. Side margins (pt) and whether they match the app's other screens.
 2. Spacing between blocks: list the distinct gap values.
 3. Type: list every size and weight used.

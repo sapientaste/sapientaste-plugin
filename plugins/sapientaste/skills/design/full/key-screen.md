@@ -81,5 +81,5 @@ Opened from `sapientaste:design` only when its step or case comes up. Where SKIL
    and T1 miss — and every later correction from the person — with the STRICT FIX
    PROTOCOL (`get_craft fix-protocol` Part A): from the current code, smallest change first (delete words → merge → space
    → restyle → move → restructure only if asked), composition fingerprint unchanged, template test passes.
-10. Show it (light, dark) framed in the iPhone shape (`python3 $S/frame_shot.py in.png out.png`: 55 pt corners +
+10. Show it (in the app's one mode; both only when they asked for both) framed in the iPhone shape (`python3 $S/frame_shot.py in.png out.png`: 55 pt corners +
    Dynamic Island, no bezel) and the signature recording. Ask: "Keep this for the rest, or change colour / layout / density?" IF they say it doesn't look good → ask Q6 first: "Fix the details, or try a different look?" (default: fix; a different look = 2–3 variants on another layout or style axis as ONE picture, same brand and content; never a rejected one).

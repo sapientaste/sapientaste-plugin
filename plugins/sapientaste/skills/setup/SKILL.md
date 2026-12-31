@@ -79,7 +79,7 @@ no or no answer → go on without it and never ask again in this project; write 
 
 | Tool | How to see it is missing | The exact reason to give | How to set it up |
 |---|---|---|---|
-| Xcode + an iOS Simulator (SwiftUI projects) | `xcode-select -p` fails, or `xcrun simctl list devices booted` is empty and no runtime is installed | "so I can run the screen, tap the interactions and check it in light and dark instead of judging code" | the person installs Xcode from the App Store; then `xcrun simctl boot "<device>"` |
+| Xcode + an iOS Simulator (SwiftUI projects) | `xcode-select -p` fails, or `xcrun simctl list devices booted` is empty and no runtime is installed | "so I can run the screen, tap the interactions and check it as it really looks instead of judging code" | the person installs Xcode from the App Store; then `xcrun simctl boot "<device>"` |
 | Bold Text on the simulator | `sh $S/sim-bold.sh status` says off | "many people use Bold Text; I check that nothing wraps or clips with it on" | `sh $S/sim-bold.sh on` (no install; ask once) |
 | Image tools for tracing and cut-outs | `sh $S/setup-visuals.sh --check` lists anything missing | "to cut out and trace the picture you made" | the commands `sh $S/setup-visuals.sh --commands` prints |
 | Detail kit for code-drawn illustrations (skia-pathops, shapely) | `sh $S/setup-visuals.sh --check --detail` lists it, and the person picked code for art with shadows and highlights | "for this level of detail I can draw it in code with two free open-source tools" | the commands `sh $S/setup-visuals.sh --commands --detail` prints (asked through `sapientaste:assets` §0b) |
@@ -89,7 +89,7 @@ no or no answer → go on without it and never ask again in this project; write 
 CHECK: 0 install or setting asks before the first design was shown; every offer has a reason that names this app or
 screen; ≤ 1 offer per tool per project.
 EXAMPLE: good (after the Home screen is shown) = "To make it better I can set up: Xcode's simulator — so I can tap the
-add-plant animation and check dark mode." Bad = "Before we start, please install Xcode, boot a simulator and turn on
+add-plant animation and check large text." Bad = "Before we start, please install Xcode, boot a simulator and turn on
 Bold Text."
 
 ## Checks (all must be yes)

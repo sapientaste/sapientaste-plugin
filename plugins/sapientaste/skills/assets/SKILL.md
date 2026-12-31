@@ -280,7 +280,7 @@ Order of authority: the person's own art and words > this skill > your own defau
       SVG with `preserves-vector-representation`) · Expo → `assets/` + `require` · web → `public/`. Keep the slot's
       frame, size and position unchanged.
    7. Check: capture the screen, run `visual_check.py` on the slot (§5) and `python3 $S/colour_check.py <capture>` on
-      the screen (`$S` = the plugin's `scripts` folder), light and dark. Fix every FIX / FAIL before showing.
+      the screen (`$S` = the plugin's `scripts` folder), in each mode the app has. Fix every FIX / FAIL before showing.
    CHECK: every dropped file is in its slot or listed as unused with the reason; `visual_check.py` and
    `colour_check.py` PASS; the slot's frame did not move.
    EXAMPLE: good = `drops/welcome.png` (white background) → vision_mask cut-out → traced, 7 colours snapped to the
@@ -512,7 +512,7 @@ Never copy a reference's artwork or characters — references set size, place an
 8. T2 · Does every drawing 48 pt or wider show a stroke of 1.2–2 pt at its display size, with the variant chosen by the §3b item 4 formula?
 9. T2 · Does each animated visual have a Reduce Motion version that is fully drawn and still?
 10. T1 · Does no visual copy a reference app's artwork, character or logo?
-11. T1 · In dark mode, is every art line ≥ 3:1 against what it sits on (lines drawn on a colour fill keep dark ink `#111111`; only lines on the page flip to white)?
+11. T1 · Dark mode, IF any: is every art line ≥ 3:1 against what it sits on (lines drawn on a colour fill keep dark ink `#111111`; only lines on the page flip to white)?
 12. T1 · Does the art sit straight on the page, with no card, tint square or shelf behind it (unless that card is a tappable control)?
 13. T2 · Does the art enter with fade + scale from 0.94 to 1 and one soft spring (0.5 s, bounce ≤ 0.15), never with a wipe or slide? (One exception: line art may grow from its anchor with the §3b item 5 reveal mask instead — pick ONE of the two per app and write it in the profile.)
 14. T2 · Is a label placed over or above art centred on it, with ≥ 16 pt of gap?
@@ -520,8 +520,8 @@ Never copy a reference's artwork or characters — references set size, place an
 16. T1 · Catalogue of 4+ products: 0 shared silhouettes per category in the table, 0 same-looking pairs (outline IoU ≥ 0.85 AND ink IoU ≥ 0.35) unless §3d was applied, and 0 products dropped for art (§3c)?
 17. T1 · Under 48 pt: is every drawn visual a thumbnail variant (contour + 1 accent + 1 identifying detail at 44 pt), never the full drawing, and can each one be named with its label covered?
 22. T1 · Does every non-product slot (welcome hero, empty, success, paywall) hold its own picture, with 0 files shared between them (§1)?
-23. T1 · Dark capture: does every opening in the art (a handle loop, a ring's centre) show the page colour, never `artFill` (§3b item 7)?
-18. T1 · Generated art with a body fill: is the glow removed (alpha < 60 % → 0) and the body kept as its own `artFill` layer, re-tinted in dark?
+23. T1 · Dark capture, IF any: does every opening in the art (a handle loop, a ring's centre) show the page colour, never `artFill` (§3b item 7)?
+18. T1 · Generated art with a body fill: is the glow removed (alpha < 60 % → 0) and the body kept as its own `artFill` layer, re-tinted in dark mode?
 19. T2 · Multi-layer art: are the silhouette, ink and accent layers separate template images on one canvas, and does the catalogue build (AppIcon set present)?
 20. T2 · Did every Higgsfield batch call hold at most 8 images?
 24. T1 · Was `find_pictures` called with every screen, and does every slot hold its picture (0 empty, 0 icons, 0 emoji; `picture_check.py` prints none)?

@@ -46,7 +46,7 @@ Fix in the project's own tokens and shared components. Never a one-off value. Ev
 Then `python3 $S/keep_check.py check --screen <name> --has "<feature>=<where it is>|…" --capture <after.png> --tried "<control>=<before.png>><after.png>"` (one per control you touched or moved, tapped in the running app) → `RESULT: PASS`.
 
 ### Step 6 — Show it.
-1. Rebuild. Capture again with the same script: light and dark; add the largest text size only when the fix touches
+1. Rebuild. Capture again with the same script, in each mode the app has; add the largest text size only when the fix touches
    text sizing or the profile says the accessibility pass is done (keep it passing).
 2. Show a table: `what | before | after | rule or reference`.
 
@@ -54,8 +54,8 @@ Then `python3 $S/keep_check.py check --screen <name> --has "<feature>=<where it 
 1. T1 · Is there a "before" capture and an "after" capture from the same script?
 2. T1 · Does every fix have a "before" and an "after" number?
 3. T1 · Was every fix made in the tokens or a shared component?
-4. T1 · Does text contrast reach ≥ 4.5:1 (body) and ≥ 3:1 (large text, glyphs) in light and dark?
-5. T1 · Does `colour_check.py` print `RESULT: PASS` on the "after" capture, light and dark?
+4. T1 · Does text contrast reach ≥ 4.5:1 (body) and ≥ 3:1 (large text, glyphs) in each mode the app has?
+5. T1 · Does `colour_check.py` print `RESULT: PASS` on the "after" capture, in each mode the app has?
 6. T1 · Is every tap area ≥ 44 × 44 pt?
 7. T2 · Are the 3–4 references you compared with named in the report?
 8. T1 · Was 0 install or setting asked for before the first "after" result was shown?

@@ -10,7 +10,9 @@ Nothing is "fine" without a number. A check you could not run is reported as "no
 
 ## Words
 - **T1** = must pass before the screen is shown. **T2** = should pass; a miss is reported with its reason.
-- **capture** = a screenshot of the running app. While building you need 3 per screen: light, dark, Bold Text on.
+- **light and dark** (in any row below) = the modes this app HAS, from the profile's `Appearance` line. A light-only app is captured and
+  checked in light only: its dark rows are "n/a". Never build a second mode to fill a row; it needs the person's words (check 14).
+- **capture** = a screenshot of the running app. While building you need, per screen: one for each mode the app has, and one with Bold Text on.
   The largest text size is captured ONCE, at the end of the whole job, in the accessibility pass (step 5).
 
 ## Gate (every model, every screen, T1 — do this even if you skim the rest)
@@ -21,7 +23,7 @@ Nothing is "fine" without a number. A check you could not run is reported as "no
 2. FAIL → fix in the current code (delete words first), call it again. Never show a screen until it says PASS.
 3. iOS app: capture the running screen in the Simulator, then run `python3 $S/capture_check.py <capture.png> --type <screen|success|empty|onboarding>`
    (ghost shapes left at low opacity, dead space over 140 pt / 240 pt on success, clipped edges, a tab bar's line touching or
-   squeezing an icon or the round middle button). Run it on EVERY tab, light and dark. FAIL → fix, capture again.
+   squeezing an icon or the round middle button). Run it on EVERY tab, in each mode the app has. FAIL → fix, capture again.
 4. The method, every time: sketch the direction first (one picture) → build → run in the Simulator with real taps and
    drags (XcodeBuildMCP in Codex, the simulator tool in Claude) → check_screen + capture_check → only then show.
 5. Every drag / swipe / flick: build it from `get_craft gestures` section "Drag to commit" (finger 1:1, release spring
@@ -39,9 +41,9 @@ Nothing is "fine" without a number. A check you could not run is reported as "no
 3. Read `.sapientaste/profile.md`: take the primary and secondary hex values from its `Colour scheme:` line.
 
 ### Step 2 — Capture the screen.
-1. Build and run the app. `sh $S/sim-shot.sh` prints the screenshot path. Take: light and dark. (Largest Dynamic Type
+1. Build and run the app. `sh $S/sim-shot.sh` prints the screenshot path. Take each mode the app has (most apps: one). (Largest Dynamic Type
    size: only in step 5, the accessibility pass at the end.)
-2. Light and dark are captured with Bold Text OFF (`sh $S/sim-bold.sh off`), and size and weight are judged there. Home and key screens:
+2. These are captured with Bold Text OFF (`sh $S/sim-bold.sh off`), and size and weight are judged there. Home and key screens:
    `python3 $S/calm_check.py <capture> --picture <top>,<bottom>` must print PASS. Then `sh $S/sim-bold.sh on`, capture once, then `sh $S/sim-bold.sh off`. (Many people run with it on; text
    renders about 30 % heavier.)
 3. IF an image script says numpy or Pillow is missing → before the first design is shown, do NOT ask: skip that one
@@ -58,8 +60,8 @@ Nothing is "fine" without a number. A check you could not run is reported as "no
 |---|---|---|---|---|
 | 0 | T1 | Brand, features and what they do kept (an app that already exists) | `python3 $S/keep_check.py check --screen <name> --has "<Keep list name>=<where it is on the capture>|…" --capture <capture> --nav "<tabs>" --font "<font>" --label "<fill>=#TEXT on #FILL"` (one per coloured fill, once in light and once in dark) `--tried "<control>=<before.png>><after.png>"` (one per control on the list: tap it in the running app, one capture before and one after; a moving background: two captures 1 s apart; no simulator: `"<control>=code <file>:<line>"`); read the names off the CAPTURE, never from memory; open each after picture | prints `RESULT: PASS`. A FAIL is put back, or asked with the question it prints; never waived. n/a only when keep.json says `new` |
 | 0b | T1 | No dead buttons (every app, new ones too) | `python3 $S/keep_check.py dead <project folder>` | prints `RESULT: PASS`. A button with an empty action is wired, or the person is asked what it should do; never shown dead |
-| 1 | T1 | Text and icon contrast | `sh $S/contrast.sh <text-hex> <bg-hex>` for every text and glyph colour, light and dark | body ≥ 4.5:1; large text and glyphs ≥ 3:1. iOS `.secondary` (3.4:1) and `.tertiary` (1.7:1) always fail |
-| 2 | T1 | Colour system | `python3 $S/colour_check.py <capture> --type <settings\|list\|form\|home\|detail\|empty\|onboarding\|paywall\|success> --primary "#HEX" --secondary "#HEX" [--content "#HEX"]` on the light and the dark capture | prints `RESULT: PASS`; add `--content "#HEX"` with the profile's content-true art colour if it has one, and `--mono-ok` only when the profile says `monochrome on purpose: <reason>` (no cream / beige page, no never-list fill, ≤ 2 hue families in the UI and ≤ 3 with art, pair ≥ 40° apart) |
+| 1 | T1 | Text and icon contrast | `sh $S/contrast.sh <text-hex> <bg-hex>` for every text and glyph colour, in each mode the app has | body ≥ 4.5:1; large text and glyphs ≥ 3:1. iOS `.secondary` (3.4:1) and `.tertiary` (1.7:1) always fail |
+| 2 | T1 | Colour system | `python3 $S/colour_check.py <capture> --type <settings\|list\|form\|home\|detail\|empty\|onboarding\|paywall\|success> --primary "#HEX" --secondary "#HEX" [--content "#HEX"]` on the capture of each mode the app has | prints `RESULT: PASS`; add `--content "#HEX"` with the profile's content-true art colour if it has one, and `--mono-ok` only when the profile says `monochrome on purpose: <reason>` (no cream / beige page, no never-list fill, ≤ 2 hue families in the UI and ≤ 3 with art, pair ≥ 40° apart) |
 | 3 | T1 | Theme colours | `python3 $S/palette.py --check "<every fill in the theme file, comma separated>"` | prints `RESULT: PASS`. A FAIL is fixed by rebuilding the theme with `palette.py`, never by hand-picking a hex. An existing app's own colours pass and are never rebuilt |
 | 4 | T2 | Layout | read the code and the capture | one spacing grid; the same side margin on every screen; one type scale; corners concentric (outer radius = inner radius + padding), measured on the outermost DRAWN edge (a ring, stroke or outline drawn outside a frame counts), never on the frame in code |
 | 5 | T1 | Cards, grouped lists, tiles, filled buttons | `python3 $S/card_probe.py <capture> x0 y0 x1 y1` (rough box in pixels) | `padding_check` PASS: the ink gap above the content = the gap below ± 2 pt (text ink sits ≈ 3 pt below its frame, so a card starting with text needs ≈ 3 pt less top padding; fail = a meter card at 18.7 top / 15.7 bottom); left / right equal unless intended; the content's left edge lines up with the title outside the card (± 1 pt); shadow reported (y, blur, opacity) or none |
@@ -74,7 +76,7 @@ Nothing is "fine" without a number. A check you could not run is reported as "no
 | 14 | T1 | States | open each state | empty, loading and error states exist |
 | 15 | T1 | Swipe back | swipe from the left edge on every pushed screen and step the frames | the back button and bar items never slide sideways (the bar is shown on both screens of the push, or hidden on both) |
 | 16 | T2 | Search field | tap every search field | field, lens and text move as one piece |
-| 17 | T1 | Switches, sliders, selected segments | the dark capture | the switch's on-track is ≥ 3:1 against its thumb; no control is tinted with an ink token that flips between light and dark (an app-wide `.tint` reaches every Toggle: override it) |
+| 17 | T1 | Switches, sliders, selected segments | the capture of each mode the app has (dark is where this fails most) | the switch's on-track is ≥ 3:1 against its thumb; no control is tinted with an ink token that flips between light and dark (an app-wide `.tint` reaches every Toggle: override it) |
 | 18 | T1 | Settings and profile screens | `get_component settings-profile`, basics SP1–SP13 | all 13 pass: identity first on a profile tab, groups by purpose, one effect line per control and never twice, values visible, greys ≥ 4.5:1, every row works |
 | 19 | T1 | Destructive flows (delete or close account) | open the flow | the tab bar is hidden; the data export is offered inside the flow; the red button and the safe button have different weights |
 | 20 | T2 | Interactions | tap everything | press feedback and haptics as written by `sapientaste:animate`; every `find_moments` moment at the app's Motion dial is built |
@@ -82,12 +84,12 @@ Nothing is "fine" without a number. A check you could not run is reported as "no
 | 22 | T1 | Bottom fade at rest (first-try F7) | the capture at rest (not scrolled), on every screen with a pinned bottom button or bar; measure the fade's top y and every text line's box | 0 headings or text lines overlap the fade's height; fix with bottom content padding = fade height + 16 pt. Example: fail = the "About the product" heading under the fade on detail |
 | 23 | T1 | Control over art (first-try F8) | every stepper, + button, badge or heart drawn on top of art: measure the control's frame and the art subject's bounding box (the object, not the tile) | ≥ 8 pt between them, or the control sits outside the art box. If unsure: move it outside the art box (under it, or in the tile's padding corner). Example: fail = the "🗑 1 +" stepper over the bottom of the rigatoni bag |
 | 24 | T1 | Onboarding Skip (first-try N10) | every onboarding capture that has Skip | Skip is a text button top-right in the nav row (default), above the art slot, same x and y on every step, tap area ≥ 44 × 44 pt; never under or beside the pinned button. Elsewhere only when the person or a measured anchor puts it there (named in the profile) |
-| 25 | T1 | Root title top (first-try L11) | `python3 $S/layout_probe.py <capture> --root` on every root / tab screen (Home, each tab), light and dark | prints `L11 … PASS`: the first ink under the status bar starts ≤ 80 pt on 874 (status + 24 pt). Fix: no empty nav row above the title — put the large title IN the bar row with `.toolbarTitleDisplayMode(.inlineLarge)` (bar stays shown on both sides of a push, row 15); never hide the bar on a root that pushes. Example: fail = native large title under an empty bar, ink at 131 pt; pass = inline-large, 69 pt |
-| 26 | T1 | Pill bar with a leading circle (first-try L4) | `python3 $S/layout_probe.py <capture>` on every capture with a full-width bar (mini-cart, player, toast, bottom bar), light and dark, default text size | prints `L4 … PASS`: the circle's padding top = bottom = leading ± 1 pt and bar radius = circle radius + leading padding ± 1 pt, measured on the drawn edge. Fix: draw rings and outlines INSIDE the thumb's frame (`Circle().inset(by: lineWidth / 2).stroke(…)`), never with negative padding; circle = bar height − 2 × pad. Example: fail = a ring 4 pt outside a 44 pt thumb in a 60 pt bar → padding 2.5 / 2.5 / 6.5; pass = 44 pt ring, 8 / 8 / 8 |
+| 25 | T1 | Root title top (first-try L11) | `python3 $S/layout_probe.py <capture> --root` on every root / tab screen (Home, each tab), in each mode the app has | prints `L11 … PASS`: the first ink under the status bar starts ≤ 80 pt on 874 (status + 24 pt). Fix: no empty nav row above the title — put the large title IN the bar row with `.toolbarTitleDisplayMode(.inlineLarge)` (bar stays shown on both sides of a push, row 15); never hide the bar on a root that pushes. Example: fail = native large title under an empty bar, ink at 131 pt; pass = inline-large, 69 pt |
+| 26 | T1 | Pill bar with a leading circle (first-try L4) | `python3 $S/layout_probe.py <capture>` on every capture with a full-width bar (mini-cart, player, toast, bottom bar), in each mode the app has, default text size | prints `L4 … PASS`: the circle's padding top = bottom = leading ± 1 pt and bar radius = circle radius + leading padding ± 1 pt, measured on the drawn edge. Fix: draw rings and outlines INSIDE the thumb's frame (`Circle().inset(by: lineWidth / 2).stroke(…)`), never with negative padding; circle = bar height − 2 × pad. Example: fail = a ring 4 pt outside a 44 pt thumb in a 60 pt bar → padding 2.5 / 2.5 / 6.5; pass = 44 pt ring, 8 / 8 / 8 |
 | 27 | T1 | Home's top line (first-try L12) | Read the first text line of every Home / tab-root capture | it is a greeting, the date or the app / account name, never the selected tab's own label ("Home" on the Home tab). Fix: replace it, or drop the title and start the hero under the status bar. Example: fail = "Home" 34 pt on Home; pass = "Good evening, Alex" with "+" and avatar right |
 | 28 | T1 | Floating button or bar over content (first-try L13) | `python3 $S/layout_probe.py <capture>` on the first-screen capture at the default AND the largest text size, and the scrolled-to-bottom capture, of any screen with a pinned or floating button, pill or bar | every `L13 … PASS`: the 1–4 pt strip above each bottom bar is page colour. Fix: move the action into the header row, or add a bottom inset = button + 16 pt; at accessibility sizes a mini-cart bar becomes a nav-row basket button (`get_component cart-basket` §5a). Example: fail = the basket bar over the inline "Add to basket" at the largest text (91 % ink in the strip); pass = "+" in the header |
-| 29 | T1 | Proof of checks | `python3 $S/proof.py record <capture> --screen <name> --state light\|dark\|large-text [--primary "#HEX"] [--secondary "#HEX" when the app has one] [--type <type>] [--root]` for every capture, then `python3 $S/proof.py verify` | prints `PROOF COMPLETE`: every screen has light, dark and large-text captures, each newer than the latest code change and passing its checks. Never report a screen as done while it prints `PROOF INCOMPLETE` |
-| 30 | T1 | Overlays on art line up (2026-11-29) | `python3 $S/overlay_probe.py <capture> --card L,T,R,B --fill <each overlay's token hex> --card-radius <the card corner>` (see-through controls, row 36: capture with Reduce Transparency on and pass `--fill-at X,Y` inside each overlay instead of `--fill`) on every capture where a tag, chip, button, timer or live bar floats on a picture, map, video or card, light and dark, at rest AND in each state it changes into (idle button → recording bar) | `D1–D4 PASS`: one inset per row, corner overlays on equal side and top / bottom insets ± 1 pt, paired overlays the same height, and card corner = control radius + inset ± 2 pt (concentric; our repeat rule). Fix: grow hit areas with `.contentShape(…inset(by: -4))`, never with `.frame(minHeight: 44)` (that moved a button 4 pt off its pair). Example: fail = tag top inset 12, button 15; pass = 13 / 13 |
+| 29 | T1 | Proof of checks | `python3 $S/proof.py record <capture> --screen <name> --state light\|dark\|large-text [--primary "#HEX"] [--secondary "#HEX" when the app has one] [--type <type>] [--root]` for every capture, then `python3 $S/proof.py verify` | prints `PROOF COMPLETE`: every screen has a large-text capture and one for each mode on the profile's `Appearance` line, each newer than the latest code change and passing its checks. Never report a screen as done while it prints `PROOF INCOMPLETE` |
+| 30 | T1 | Overlays on art line up (2026-11-29) | `python3 $S/overlay_probe.py <capture> --card L,T,R,B --fill <each overlay's token hex> --card-radius <the card corner>` (see-through controls, row 36: capture with Reduce Transparency on and pass `--fill-at X,Y` inside each overlay instead of `--fill`) on every capture where a tag, chip, button, timer or live bar floats on a picture, map, video or card, in each mode the app has, at rest AND in each state it changes into (idle button → recording bar) | `D1–D4 PASS`: one inset per row, corner overlays on equal side and top / bottom insets ± 1 pt, paired overlays the same height, and card corner = control radius + inset ± 2 pt (concentric; our repeat rule). Fix: grow hit areas with `.contentShape(…inset(by: -4))`, never with `.frame(minHeight: 44)` (that moved a button 4 pt off its pair). Example: fail = tag top inset 12, button 15; pass = 13 / 13 |
 | 31 | T1 | Art is sharp at display size (2026-11-29) | for every bitmap on screen: `source px ≥ shown pt × 3 × 0.95` (height and width), read from the asset and the frame in code | a painting shown 492 pt tall needs ≥ 1,402 px. Fix: regenerate at 4K / repaint in tiles and stitch, never upscale in the app; ship large art as tiles and draw only the visible ones. Example: fail = 1,020 px shown at 1,476 px (×1.45, soft); pass = 1,648 px |
 | 32 | T1 | Every visible word earns its place (2026-11-29) | read every string on the capture aloud: what does it tell the person that nothing else on the screen already says? | 0 strings that repeat another element, 0 labels without a job (a "Coast Road · this week" tag over the art), stats named by their measure (Time, Distance, Speed) with units on the numbers. Fix: delete it or merge it into the element that already shows it |
 | 33 | T2 | Consistency counts (first-try C11) | read the code and the capture; write each count | icons: 1 fill style (all `.fill` or all outline) + 1 weight + 1 colour token per screen · cards: 1 style (fill, radius, shadow, stroke) · 1 gap value between top-level blocks · the display text style used once per screen · ≤ 1 filled (primary-style) button per step or sheet. Fix in the shared component, never per screen. Library range for each count: value: measure in our library (TODO). Example: fail = an outline toolbar with one filled `plus.circle.fill`; two filled buttons in one sheet |
@@ -140,20 +142,20 @@ no waiver without the person's words or a row below. CHECK: every waiver has a r
 4. Show the screen only when every T1 row is yes. Report T2 misses you left, each with its reason.
 
 ### Step 5 — Accessibility pass (once, at the END of the whole job — not per screen, not per round).
-WHEN: every screen of this job is built, checked in light and dark, and approved (the last step before the final
+WHEN: every screen of this job is built, checked in the modes it has, and approved (the last step before the final
 reply). Not on the first key screen, not after each change. Exception: the person asks for it earlier.
 DO:
 1. Ask ONE question (the client's question tool if it has one): "Last step: make every screen work at the largest
    text sizes? People with low vision use them, and it's cheapest now." Options: **Yes, now** (recommended, default) ·
    **Later**. IF nobody can be asked → take Yes.
 2. IF Yes → capture EVERY screen at the largest size (`xcrun simctl ui <udid> content_size
-   accessibility-extra-extra-extra-large`, or the app's Dynamic Type preview), light only (dark if a screen has a
+   accessibility-extra-extra-extra-large`, or the app's Dynamic Type preview), in one mode (the second too, IF the app has it, when a screen has a
    coloured surface under text). Run row 8 and first-try F4 on each. Fix in the shared components (stack instead of
    truncate, grow pills, one column grid, scroll), capture again, then reset to `large`.
 3. IF Later → write `Accessibility pass: pending (person chose Later, <date>)` in `.sapientaste/profile.md` and
    name it as the Next step in the final reply.
 CHECK: every screen has a largest-text capture with row 8 = yes, or the profile says pending by the person's choice.
-EXAMPLE: good: 7 screens built in light/dark → one question at the end → Yes → 7 AX5 captures, 3 fixes (truncated
+EXAMPLE: good: 7 screens built → one question at the end → Yes → 7 AX5 captures, 3 fixes (truncated
 nav subtitle, empty state "…", 2-column grid → 1 column). Bad: AX5 captures and fixes after every screen of round 1.
 Note: the CODE habits apply from the first line (text styles or scaled fonts, no fixed heights on text containers,
 pills that hug their text) — they cost nothing while building and are expensive to retrofit. Only the screenshot
@@ -161,7 +163,7 @@ review and the fixes move to the end.
 
 ## Checks on this review itself (all must be yes)
 0. T1 · Was row 0 run on every screen of an existing app, and does it print PASS?
-1. T1 · Were the 3 build captures taken (light, dark, Bold Text)? At the end of the job: was the accessibility pass
+1. T1 · Were the build captures taken (each mode the app has, and Bold Text)? At the end of the job: was the accessibility pass
    (step 5) run, or left pending because the person chose "Later"?
 2. T1 · Does every row of the table have a result: a number, PASS, FAIL, "n/a" or "not run"?
 3. T1 · Are there 0 open T1 misses?
@@ -188,3 +190,5 @@ review and the fixes move to the end.
     (4) what did I look for that was not there? (5) what does the screen assume, hide or push? (6) does the type,
     colour and hierarchy look made or assembled? (7) does it respond at once and move as connected pieces?
     Pass: 7 answers, each a numbered finding (fixed before showing) or "nothing". Never "clean", "nice" or "off".
+14. T1 · One mode unless they asked: is `Appearance:` one mode, or `light + dark` with the person's words in brackets, and was the dark
+    mode question asked once, after the first screen was approved (new app, their words did not say)?

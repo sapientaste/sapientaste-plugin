@@ -10,7 +10,7 @@ Opened from `sapientaste:design` only when its step or case comes up. Where SKIL
 2. FAIL → fix in the current code (delete words first), call it again. Never show a screen until it says PASS.
 3. iOS app: capture the running screen in the Simulator, then run `python3 $S/capture_check.py <capture.png> --type <screen|success|empty|onboarding>`
    (ghost shapes left at low opacity, dead space over 140 pt / 240 pt on success, clipped edges, a tab bar's line touching or
-   squeezing an icon or the round middle button). Run it on EVERY tab, light and dark. FAIL → fix, capture again.
+   squeezing an icon or the round middle button). Run it on EVERY tab, in each mode the app has. FAIL → fix, capture again.
 4. The method, every time: sketch the direction first (one picture; asked for ideas = every idea drawn in it) → build → run in the Simulator with real taps and
    drags (XcodeBuildMCP in Codex, the simulator tool in Claude) → check_screen + capture_check → only then show.
 5. Every drag / swipe / flick: build it from `get_craft gestures` section "Drag to commit" (finger 1:1, release spring
@@ -20,7 +20,7 @@ Opened from `sapientaste:design` only when its step or case comes up. Where SKIL
 
 6. An app that already exists keeps its brand and its features. Pass `app_status: "existing"` and `keep` (theme, page,
    primary, colours, features, does) and `works` to `check_screen`, and run `python3 $S/keep_check.py check --screen <name> --has "<every
-   feature=where it is on the capture>" --capture <capture.png> --label "<name>=#TEXT on #FILL"` in light and in dark, with
+   feature=where it is on the capture>" --capture <capture.png> --label "<name>=#TEXT on #FILL"` in each mode the app has, with
    `--tried "<control>=<before.png>><after.png>"` for each control: tap it in the running app, one capture before, one after. FAIL → put it back, or ask the question it prints. Never explain it away.
 
 ## The Keep list (T1, every step; the brief's step 1b writes it)

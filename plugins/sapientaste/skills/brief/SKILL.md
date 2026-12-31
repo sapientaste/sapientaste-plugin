@@ -78,8 +78,11 @@ EXAMPLE: bad (a real complaint) = a dark navy trading app came back white, in an
 price scale. Good = the same navy, the same blue, every tool still there; only spacing, hierarchy and type got better.
 
 ### Step 2 — What the app does and for whom.
-Write 3 lines: the app's core job (the ONE thing it exists for), who it is for, the stack (SwiftUI, Expo / React
-Native, web). Tag each line. IF the person did not say who it is for → write `Audience: not given` and make it question
+Write 4 lines: the app's core job (the ONE thing it exists for), who it is for, the stack (SwiftUI, Expo / React
+Native, web), and its modes. Tag each line.
+`Modes:` = `light + dark` ONLY when their words ask for both ("light and dark", "with dark mode") `[user]` · an app that exists: the
+modes it has · else ONE mode: their words → their reference's page → the style family (premium-dark, cinematic-content = dark) →
+light. Write `Modes: light only, dark is asked after the first screen [must-have list]`. Never plan a second mode on your own. IF the person did not say who it is for → write `Audience: not given` and make it question
 Q-B in step 10. IF there is no code → the stack is question Q-D (default: SwiftUI).
 EXAMPLE: good = `Core job: log a run in one tap and see this week's distance [user]`. Bad = `A beautiful, modern
 fitness experience` (no source, no job).
@@ -120,14 +123,14 @@ For each image the person gave (most often 1–3 image-board pins or screenshots
 CHECK: every reference has all 5 lines; 0 lines say "nice", "clean" or "modern" without a number or a named thing.
 
 ### Step 5 — Must-haves the person did not mention (closed list).
-Add, per screen, every item this table gives. Tag each `[must-have list]`. Only these 12 items exist:
-empty · loading · error · success · first-run · permission ask · haptics · largest text size · dark mode · Reduce Motion ·
+Add, per screen, every item this table gives. Tag each `[must-have list]`. Only these 11 items exist:
+empty · loading · error · success · first-run · permission ask · haptics · largest text size · Reduce Motion ·
 limit reached (quota / paywall cap: count + plain sentence + exact refresh date) · break-it states (offline mid-flow,
 failed payment, Restore with nothing to restore — `get_craft states-and-flows`).
 
 | Screen type | Must-haves |
 |---|---|
-| every screen | largest text size · dark mode (an app that already exists: only the themes it has; a new theme is Q-0, never added on your own) · Reduce Motion |
+| every screen | largest text size · Reduce Motion |
 | home, list, feed, search results | empty · loading · error · first-run |
 | detail | loading · error |
 | paywall, purchase, checkout | error (failed payment) · break-it states · success |
@@ -139,6 +142,8 @@ failed payment, Restore with nothing to restore — `get_craft states-and-flows`
 | any one-tap state change (check off, like, save, add to basket) | haptics · success (in place, with Undo for about 3 s) |
 | settings, profile, account | only the "every screen" row |
 IF a screen fits two rows → take both rows. IF unsure → the home row.
+Dark mode is NOT a must-have (T1): not every app needs it. One mode is built (`Modes:`, step 2); dark is asked after
+the first screen is approved (`sapientaste:design` step 8). An app that exists keeps the themes it has; a new theme is Q-0.
 
 ### Step 6 — Motion moments.
 For each screen call `find_moments` with the screen in one sentence (its state included), `app`, and `motion_dial`
@@ -161,7 +166,7 @@ niches; search real examples only on a trigger (2nd change, ask not covered) [li
 Write `.sapientaste/brief.md` with exactly these headings, in this order (create `.sapientaste/` if missing):
 ```
 # Brief · <app name> · <date>
-## App            (core job, audience, stack)
+## App            (core job, audience, stack, modes)
 ## Screens        (one line per screen: name — job)
 ## Moments        (the key screen: six real moments, then the 5–8 things a person can do there)
 ## Flows
@@ -193,7 +198,7 @@ CHECK (T1): this command prints `0`:
    | Q-E | they gave a reference with colours | "Keep the colours from your picture, or let me pick colours that fit?" | keep theirs (a never-list colour such as purple or cream also gets the one push-back line) |
 2. Ask one at a time with the client's question tool if it has one; else all in one short list. Each question shows its
    default ("If you skip this, I'll use …").
-3. Never ask about installs, tools, settings, simulators, Bold Text, fonts or hex values here (Q-P and Q-F are the only picture questions).
+3. Never ask about installs, tools, settings, simulators, Bold Text, dark mode, fonts or hex values here (dark mode is Q13, after the first screen's OK; Q-P and Q-F are the only picture questions).
 4. Write each answer under `## Questions` as `<id>: <answer> [user]`. IF the person does not answer, or says "go
    ahead" → take the default and write `<id>: default <value>` with the default's own tag (Q-A `[user]`, Q-0 `[user]`, Q-B, Q-P and Q-C
    `[library ref]`, Q-D `[must-have list]`, Q-E `[their reference]`, Q-F `[must-have list]`), and say in one line which defaults you took.
@@ -230,6 +235,7 @@ Person: "make a plant care app like these" + 2 images.
 ## App
 Core job: water each plant on time and see which one is due today [user]
 Audience: not given → Q-B, default: home plant owners with 3–15 plants [library ref]
+Modes: light only, dark is asked after the first screen [must-have list]
 ## Screens
 Home — job: which plants need water today [must-have list]
 Plant page — job: this plant's care and its next watering [must-have list]
@@ -237,7 +243,7 @@ Plant page — job: this plant's care and its next watering [must-have list]
 Ref 1 layout: grid · tab bar · inline on the item · tap (by eye) [their reference]
 Ref 1 bold idea: each plant card shows a water-level bar as a drop shape [their reference]
 ## Must-haves
-Home: empty · loading · error · first-run · largest text size · dark mode · Reduce Motion [must-have list]
+Home: empty · loading · error · first-run · largest text size · Reduce Motion [must-have list]
 ## Picture slots
 Home: Art: the person's plant photos, cut out, on each card, 96 pt · their photo [library ref]
 Empty home: Art: a pot waiting for its plant · illustration · 180 pt wide, centre · made [library ref]

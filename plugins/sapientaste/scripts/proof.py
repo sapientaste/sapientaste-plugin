@@ -7,13 +7,17 @@ is missing a required state, uses a capture older than the code, or has a failed
   proof.py record <capture.png> --screen home --state light --primary "#0056BD" [--secondary "#HEX"] [--type home] [--root]
   proof.py record <capture.png> --screen home --state dark  --primary "#4E91F4" --root
   proof.py record <capture.png> --screen home --state large-text
-  proof.py verify [--need light,dark,large-text] [--src <project dir>]
+  proof.py verify [--need light,large-text] [--src <project dir>]
+
+Modes (2026-12-31): not every app needs dark mode. `verify` asks for the modes the app HAS: an existing app = its Keep list,
+a new app = the profile's line `Appearance: light` | `dark` | `light + dark ("<their words>", <date>)`. Two modes without the
+person's words (or `the app had both`) in the brackets fail, and so does a capture of a mode the line does not name.
 
 States: light, dark, large-text, scrolled (any extra name is allowed). `record` runs colour_check.py on light and dark
 captures (when --primary is given) and layout_probe.py on every capture (--root for root and tab screens), and keeps
 each script's exit code and last line. `verify` exits 1 and lists every problem; exit 0 means the proof is complete.
 """
-import argparse, hashlib, json, os, subprocess, sys, time
+import argparse, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -126,13 +130,41 @@ def record(a) -> int:
     return 1 if bad else 0
 
 
+ASK = 'ask once, after the first screen is approved: "It is light only now. Do you also want dark mode?" No answer = one mode'
+
+
+def modes(root: Path):
+    """(modes, reason) from the profile's Appearance line; (set(), "") when there is no such line or it is still the template."""
+    prof = root / ".sapientaste" / "profile.md"
+    m = re.search(r"\bAppearance:[ \t]*([^\n]*)", prof.read_text()) if prof.exists() else None
+    line = re.split(r"\s{3,}-\s", m.group(1))[0].strip().strip("`*") if m else ""
+    said = line.split("(", 1)[0].lower()
+    if "|" in said:
+        return set(), ""
+    why = line.split("(", 1)[1].rsplit(")", 1)[0].strip() if "(" in line else ""
+    return {x for x in ("light", "dark") if re.search(rf"\b{x}\b", said)}, "" if "<" in why else why
+
+
 def verify(a) -> int:
     root = Path(a.src).resolve()
     data = load(root)
-    need = [s.strip() for s in a.need.split(",") if s.strip()]
     newest = newest_source(root)
     problems = []
     _, keep = keep_check.find(str(root))
+    has, why = modes(root)
+    shown = {st for states in data["screens"].values() for st in states} & {"light", "dark"}
+    if keep_check.existing(keep):
+        has = keep_check.themes(keep)
+    elif len(has) == 2 and not why:
+        problems.append("Appearance says light + dark without the person's words. They asked for both: write light + dark (\"<their words>\"). "
+                        f"They did not: keep one mode and {ASK}")
+    elif not has and data["screens"]:
+        problems.append("the profile has no Appearance line: write light, dark, or light + dark (\"<their words>\")")
+        has = shown or {"light"}
+    if has and not keep_check.existing(keep):
+        for extra in sorted(shown - has):
+            problems.append(f"a {extra} capture was recorded, but the app is {' + '.join(sorted(has))} only. A second mode needs the person's yes: {ASK}")
+    need = [s.strip() for s in a.need.split(",") if s.strip()] if a.need else sorted(has, reverse=True) + ["large-text"]
     if keep_check.existing(keep):   # an app with one theme is proved in that theme only; every kept screen needs its feature check
         need = [s for s in need if s not in ("light", "dark") or s in keep_check.themes(keep)]
         for screen in data["screens"]:
@@ -189,7 +221,7 @@ def main() -> int:
     r.add_argument("--root", action="store_true")
     r.add_argument("--src", default=".")
     v = sub.add_parser("verify")
-    v.add_argument("--need", default="light,dark,large-text")
+    v.add_argument("--need", help="states every screen must have; left out = the modes the app has + large-text")
     v.add_argument("--src", default=".")
     a = ap.parse_args()
     return record(a) if a.cmd == "record" else verify(a)

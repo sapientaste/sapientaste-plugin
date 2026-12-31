@@ -20,6 +20,8 @@ motion → checks. Never let a script or a list replace looking.
    pick and say so. Ideas and directions are always shown as ONE picture. No installs or settings before the first design.
 5. **Never** an AI look they did not ask for: purple or cream themes, glow or orbs behind a number, sparkles, emoji as
    icons, glass on every card, a screen made only of grey cards, rows and bars.
+6. **One mode: light or dark.** Build both only when their words ask for both, or after a yes to the question in step 8. Not every
+   app needs dark mode. In every file here "in light and dark" means the modes this app HAS.
 
 ## Open a file only at its step
 Read little before you draw: this file, the brief, the core card, the references. Aim for under 120,000 characters before
@@ -80,7 +82,7 @@ Draw three directions as ONE picture (`python3 $S/direction-board.py board.json 
    Nobody to ask, or "you decide" → your own image tool. No image tool at all → a code stand-in, said in your last line. It ran
    out half-way (limit, 429) → show only things that already have a picture and say what is missing, never the rest in code, never a wrong picture under a name. Motion, states
    and dark mode are no reason for code. Turn the seven things in "The hero picture" into the prompt, clean the result, place it,
-   and look at it in light and dark. Take real care here: this is what the person will remember.
+   and look at it on the running screen. Take real care here: this is what the person will remember.
 2. **Colour.** The page is white or black and the interface stays quiet: neutral greys, one main colour. The picture is free
    to be the real thing, in its real colours. They stay inside it. The main colour may come from the picture's subject, never from
    a wall or a prop you added; no colour there passes → the category row of the colour guide.
@@ -94,7 +96,7 @@ Draw three directions as ONE picture (`python3 $S/direction-board.py board.json 
 5. Real words, short, in the app's own voice. Every control works. One main action, in reach of the thumb.
 
 ### 5. Look pass, twice, before any script (T1)
-Capture the running screen, light and dark. Then:
+Capture the running screen in the app's one mode (both only when they asked for both). Then:
 1. Capture with Bold Text off. `python3 $S/calm_check.py <capture> --picture <top>,<bottom>`: fix every FAIL first (too little air, text too big or heavy,
    picture too full). Then open it small (about 200 pt wide), then full size, next to your best anchor's description and the other direction frames.
 2. Do the first-use test (`get_craft use-plan` section 4): walk the six moments with real taps, then fresh eyes on the capture. Write the answers
@@ -117,6 +119,10 @@ A polish of one or two points does not count as a look pass.
    contrast, tap size, cut text, large text or a missing feature.
 
 ### 8. Show
-Framed (`python3 $S/frame_shot.py in.png out.png`), light and dark. Ask: "Keep this for the rest, or change colour / layout /
+Framed (`python3 $S/frame_shot.py in.png out.png`), in the app's one mode. Ask: "Keep this for the rest, or change colour / layout /
 density?" "It doesn't look good" → "Fix the details, or try a different look?" A correction is the smallest change to the
 current screen (`get_craft fix-protocol`). The other screens come after the yes (`full/rest-and-finish.md`).
+**Dark mode question (T1, once per new app).** They said yes to the first screen and never said which modes → ask before any other
+screen (one-screen job: as the last question): "It is light only now. Do you also want dark mode?" (a dark app: the other way round) + one short reason for this kind
+of app (`get_craft colour-system` C0b): used at night or for hours → both first; else one mode first. No answer = one mode.
+Write `Appearance:` in the profile and lock the mode (`UIUserInterfaceStyle`; Expo `userInterfaceStyle`).

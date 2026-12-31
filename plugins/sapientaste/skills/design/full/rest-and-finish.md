@@ -16,8 +16,14 @@ WHEN the key screen has been shown once AND a tool in `sapientaste:setup` §"Aft
 add ONE line under Next: "To make it better I can set up: <tool> — <the exact reason for THIS app>" (at most 3 tools,
 one reason each, from that table). Never before the first design. IF the person says no or does not answer → go on
 without it and do not ask again in this project.
-EXAMPLE: good = "Xcode's simulator — so I can tap the basket animation and check it in dark mode." Bad = asking to
+EXAMPLE: good = "Xcode's simulator — so I can tap the basket animation and see it move." Bad = asking to
 install Xcode, a simulator and Bold Text before any screen exists.
+
+### Step 8d — Dark mode too? (T1, once per new app, before step 9)
+WHEN the first screen is approved AND the profile's `Appearance` is one mode AND their words never said which modes → DO ask the
+question in SKILL.md step 8, then write the answer: no / no answer → keep the mode it has (`Appearance: light`, or `dark` for a dark app) and lock it; yes → `Appearance: light + dark
+("<their words>", <date>)`, remove the lock, paste the other `palette.py` column, and every screen from here on has both.
+CHECK: asked once; 0 files, captures or pictures of a second mode before the yes.
 
 ### Step 9 — Build the rest from the key screen's tokens.
 Repeat step 8 (items 2–9) for every other screen. Where the core job's result shows, reuse the signature
@@ -25,7 +31,7 @@ interaction's motion and numbers (step 6b, item 5). Asked for N screens → N ma
 built for real: sheets, detail, tabs, add / edit, empty states. No dead buttons. No stubs.
 
 ### Step 10 — Check everything.
-`sapientaste:check` on every screen: light and dark. Say what was wrong, why, the fix and the reference that proves it.
+`sapientaste:check` on every screen, in each mode the app has. Say what was wrong, why, the fix and the reference that proves it.
 Then, ONCE for the whole job: the accessibility pass (`sapientaste:check` step 5) — one question, "Make every screen
 work at the largest text sizes? Yes, now (default) · Later" — and on Yes the largest-size captures and fixes.
 
@@ -70,13 +76,13 @@ IF the person corrected your work in this session → end with one line: "Save t
 0. T1 · Existing app: does `keep_check.py check` print `RESULT: PASS` on every screen (same theme, page, main colour and
    navigation, 0 features gone, every control tapped and doing its job), with a recorded yes for every item that did change?
 1. T1 · Does the profile exist and have the `Colour scheme:` line with a source for each colour?
-2. T1 · Did `palette.py` print `RESULT: PASS` and `colour_check.py` print `RESULT: PASS` on every screen, light and dark?
+2. T1 · Did `palette.py` print `RESULT: PASS` and `colour_check.py` print `RESULT: PASS` on every screen, in each mode the app has?
 3. T1 · Did every screen get 2 anchors read in full with `study_screens` and a written teardown (`docs/design/teardown-<screen>.md`: read order, blocks with sizes, rhythm, type ladder, bold idea, take / change), and does the profile's `Reading:` line show references ≥ 60 % of the bytes read?
 4. T1 · Did every component used get its `get_component` guide read and its checks passed?
 5. T1 · Does every visual slot hold a real visual made through `sapientaste:assets` (0 icons in visual slots)?
 6. T1 · Did every interaction go through `sapientaste:animate`, did every `find_moments` moment at the app's dial get
    built, and was each tapped for real?
-7. T1 · Did `sapientaste:check` pass on every screen in light and dark, and was the accessibility pass asked once at the
+7. T1 · Did `sapientaste:check` pass on every screen in each mode the app has (a second mode only with the person's words in `Appearance:`), and was the accessibility pass asked once at the
    end (run, or pending by the person's choice)?
 8. T1 · Does every button and row do something (0 dead controls, 0 stub screens)? `python3 $S/keep_check.py dead <project>` → `RESULT: PASS`.
 9. T2 · Did the person approve the key screen before the rest was built (or was the default taken and stated)?
