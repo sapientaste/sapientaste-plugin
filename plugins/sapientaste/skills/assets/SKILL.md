@@ -1,6 +1,6 @@
 ---
 name: assets
-description: Plan and make every visual an app needs — onboarding and welcome heroes, mascots, empty-state and success art, paywall art, product cut-outs, 3D objects, icons — in ONE style that matches the app, so no visual slot is left as an icon or a faded blob. Finds where a picture belongs (find_pictures), asks once who makes the pictures (1 ChatGPT, 2 Higgsfield, 3 code), gets them, cuts them out, matches the palette, traces what moves into SVG, and builds 3D in the app's own stack. Never an icon in a picture slot. Helps when a screen has a visual slot (onboarding, welcome, empty, success, paywall, product list, profile, companion / mascot picker), when someone asks for an illustration, mascot, 3D object, image or icon, and when a visual looks faded, clunky or generic.
+description: Plan and make every visual an app needs — onboarding and welcome heroes, mascots, empty-state and success art, paywall art, product cut-outs, 3D objects, icons — in ONE style that matches the app, so no visual slot is left as an icon or a faded blob. Finds where a picture belongs (find_pictures), asks once who makes the pictures (1 ChatGPT, 2 Higgsfield, 3 code), writes the exact prompt for each, takes the finished picture back on one page, cuts it out, matches the palette, traces what moves into SVG, and builds 3D in the app's own stack. Never an icon in a picture slot. Helps when a screen has a visual slot (onboarding, welcome, empty, success, paywall, product list, profile, companion / mascot picker), when someone asks for an illustration, mascot, 3D object, image or icon, and when a visual looks faded, clunky or generic.
 ---
 
 # Sapientaste · assets (visuals)
@@ -39,16 +39,16 @@ these three choices in this order (the client's question tool if it has one; `sa
 - Why: code draws good 3D, charts and simple shapes; its illustrations look plain beside real apps. Never answer for
   them, never recommend code, never leave out ChatGPT or Higgsfield, never call code the default.
 - Look at what is there first, and say it in the question ("Higgsfield is already connected", "ChatGPT's image tool is
-  built in here"): `visual_routes.py` (§1b) names your route.
+  built in here"): `visual_routes.py` (§1b) names your route. No image tool of your own (Claude Code) → say how easy choice 1 is:
+  "I write the prompts and open a page. You click once, let ChatGPT draw, and paste the picture back."
 - Write `Pictures by: ChatGPT | Higgsfield | code | <their tool> (<date>, their words)` in the profile. An old
   `Illustration method: code` line that the person never answered themselves does not count: ask once.
 - No answer, they are away, or they said "you decide" / "take your recommendation" (quick jobs too): you have an image tool of your own (Codex, Grok: `image_gen`) → make them with it,
-  that is choice 1 with nothing to connect. Else a simple code drawing in each slot as a stand-in, the ready prompt per picture in
-  `.sapientaste/art-prompts.md`, and the last line of your reply: "The pictures are stand-ins. Connect ChatGPT or
-  Higgsfield and I swap them in." Write `Pictures by: stand-ins, not answered`.
+  that is choice 1 with nothing to connect. Else a simple code drawing in each slot as a stand-in, the list `.sapientaste/pictures.json` with every
+  prompt ready (§0a), and the last line of your reply: "The pictures are stand-ins drawn in code. The prompts are ready: say 'pictures' and I open the page." Write `Pictures by: stand-ins, not answered`.
 - The tool runs out half-way (daily limit, 429, no credits): never draw the rest in code. Make the hero first, then the rows on the first
   screen. Then show only things that already have a picture (sample plants, dishes, trips: pick those), reuse the finished hero for a state that
-  has none, never put one thing's picture under another thing's name (leave that thing out, or show its name alone), save the open prompts in `.sapientaste/art-prompts.md`, and end with: "<n> pictures are still missing, <tool> is out until
+  has none, never put one thing's picture under another thing's name (leave that thing out, or show its name alone), leave the open ones in `.sapientaste/pictures.json`, and end with: "<n> pictures are still missing, <tool> is out until
   <time>. ChatGPT or Higgsfield can make them now."
 - "It must move", "it changes with the state", "dark mode" and "sharper" are no reasons for code: move the finished picture, make one per
   state and cross-fade, keep the background transparent.
@@ -56,18 +56,40 @@ these three choices in this order (the client's question tool if it has one; `sa
   `python3 $S/trim_art.py --cut-white <picture>.png` cuts it out and trims it.
 - No question needed for: their own photos, covers, logos and faces · 3D objects · charts, rings, routes · a sample
   alert, screen or widget · gradients.
-**Connect it for them, after the yes** (you do the steps; signing in is theirs):
+**Get them made, after the yes** (you do every step except the clicks in their own account):
 | They pick | What you do |
 |---|---|
-| ChatGPT, and you have an image tool of your own (Codex: `image_gen`) | nothing to connect: use it |
-| ChatGPT, and Codex is on this computer (`codex login status` says logged in) | `codex exec --skip-git-repo-check -s workspace-write "Use your built-in image tool once, not code. Save it as <absolute path>.png. <prompt>" < /dev/null` (about 1 minute a picture, their ChatGPT plan) |
-| ChatGPT, no Codex | give the prompt; they paste it at https://chatgpt.com and save the picture as `.sapientaste/drops/<slot>.png` |
-| Higgsfield | its MCP is connected → use it. Else: `claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp`, then `/mcp` to sign in (other agents: add that address as an HTTP MCP server; a paid plan is needed). Not possible → they paste the prompt at https://higgsfield.ai |
+| ChatGPT, and you have an image tool of your own (Codex: `image_gen`) | nothing to connect: use it, with the prompts from `picture_page.py prompts` (§0a) |
+| ChatGPT, and you have none (Claude Code) | open the picture page (§0a): they click, ChatGPT draws, they paste the picture back |
+| Higgsfield | its MCP is connected → use it. Else: `claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp`, then `/mcp` to sign in (other agents: add that address as an HTTP MCP server; a paid plan is needed). Not possible → the picture page (§0a); they paste the prompt at https://higgsfield.ai |
 No box around a picture: the tool's white is 253 or 254, not 255, and shows as a faint square → cut the background out (§3b
 item 7); on a white HTML page `filter: brightness(1.04)` on the picture (a multiply blend does not fix it); 0 watermarks, nothing
 cut off; each list item its own picture, never a crop of a group picture; export at 3× the shown size.
-CHECK: the question was asked once, with all three choices in this order; 0 icons or emoji in a picture slot; 0 code
+CHECK: 0 AI steps inside the person's ChatGPT (§0a); the question was asked once, with all three choices in this order; 0 icons or emoji in a picture slot; 0 code
 drawings shown as finished art without their answer.
+
+## 0a. The picture page: strong prompts out, finished pictures in (T1)
+A picture from a real image tool is the biggest difference between a designed app and one that looks AI-made. So WHEN `find_pictures` says a
+screen needs a picture that must be made AND the person picked ChatGPT (or pastes into another tool) → DO, in this order:
+1. Write `.sapientaste/pictures.json`: the app, the ONE style (look, line, shading, shapes), the art swatches with their roles, and one entry
+   per slot: `subject` (exactly what is drawn, one full phrase), `shows` (the feeling or the state), `where`, `shape`, `background`, and
+   `moves` (the parts that will move) when it is animated. The format is at the top of `picture_page.py`. Hero first, so the rest match it.
+   Never write a loose prompt by hand: the script writes each one complete, in the same words every time.
+2. `python3 $S/picture_page.py check .sapientaste/pictures.json` → fix what it names.
+3. **You have an image tool of your own (Codex, ChatGPT, Grok):** `python3 $S/picture_page.py prompts .sapientaste/pictures.json`, make the
+   first picture, look at it, then the rest with the first one attached as the style to match. Each finished file:
+   `python3 $S/picture_page.py take .sapientaste/pictures.json <slot> <file>` cleans it and puts it in place. Nothing for the person to do.
+   **You have none (Claude Code):** `python3 $S/picture_page.py page .sapientaste/pictures.json`, in the BACKGROUND. It opens a page on their computer: one
+   click copies the prompt and opens ChatGPT, they paste the picture back (or drop it, or save it: a new ChatGPT picture in Downloads is
+   found by itself). Say in one line: "A page is open with <n> prompts. Click, let ChatGPT draw, paste the picture back." Go on building the
+   screen; the script ends when all are in. A page cannot open (cloud machine) → `page … --static`, or each prompt in its own code block with https://chatgpt.com.
+4. Every picture that comes in is checked, cut out and named by the script; a bad one (too small, a painted grey-square background, a
+   colour behind it) is refused with the sentence that fixes it. A picture with `moves` arrives a second time as separate parts: one file per part.
+5. Then place, trace and animate it yourself (§3 item 4, `sapientaste:animate`): that part needs nothing from the person.
+**Never work inside the person's ChatGPT (T1):** no browser tool on chatgpt.com (no typing, no sending, no downloading), no `codex exec` from another
+agent to make pictures, no reading of their login. OpenAI's terms do not allow output to be taken out automatically, and it is their account
+that gets closed. The person clicks, sends and copies; you do all the rest. An official connection they switched on (a connected image MCP, their own API key) is fine.
+CHECK: 0 slots without a prompt in `pictures.json`; 0 AI clicks on chatgpt.com; `picture_page.py status` says all in, or the missing ones are named in the last line.
 
 ## 0b. Detailed code art: the open-source detail kit — offered only when needed
 WHEN `Pictures by: code` AND an illustration needs detail beyond flat shapes (cel shadows, highlights, rim
@@ -178,21 +200,13 @@ Order of authority: the person's own art and words > this skill > your own defau
 2. **The person's own material.** Their product photos → cut-out on-device and a 3–4 pt sticker outline; their logo,
    photos, brand art.
 3. **With ChatGPT or Higgsfield** (or the tool they named). One picture first, in the app's style; look at it; then the rest.
-   1. Write one prompt per picture (step 3 below) into `.sapientaste/art-prompts.md`.
-   2. Make it the way the §0 table says. They paste it themselves → send all prompts in one message, each with its file
-      name, and go on building the rest of the screen while you wait.
-   2b. **Getting the picture yourself (T1): a connected tool first, never the clipboard.** WHEN you make the picture yourself
-      (the person picked a tool in §0) → DO use the first route that exists, in this
-      order (`visual_routes.py` lists them): (a) your own image tool, ChatGPT through Codex, or a connected image MCP; (b) only when none exists, the
-      person's browser tab: type the prompt with the browser tool,
-      save the image with the page's own download button, then look for the file ONLY in `~/Downloads` and the
-      browser's set download folder. Never copy, paste, read or write the person's clipboard (no clipboard tool, no
-      `pbcopy` / `pbpaste`, no "copy image"), and never search their home folder or another app's folders (clipboard
-      history, messages, photos, their private archives) for the file. IF the file is not found there → ask the
-      person to save it as `.sapientaste/drops/<slot>.png`.
-      CHECK: 0 clipboard reads or writes; 0 file searches outside the project, `~/Downloads` and the browser's
-      download folder; the browser used only when no API route existed.
-   3. The prompt: ONE per slot, ready to paste, style-locked to the theme already picked for this app. Build it from
+   1. Put every picture in `.sapientaste/pictures.json` (§0a); the script writes the prompts.
+   2. Make it the way the §0 table and §0a say, and go on building the rest of the screen while you wait.
+   2b. **Never the clipboard, never a search (T1).** The routes are: your own image tool, a connected image MCP, or the picture page. Never
+      copy, paste, read or write the person's clipboard (no `pbcopy` / `pbpaste`), never drive ChatGPT in their browser, and never search their
+      home folder or another app's folders for a file. Only the picture page looks in `~/Downloads`, only for a new ChatGPT or Gemini
+      picture, only after their click. CHECK: 0 clipboard reads or writes; 0 file searches outside the project.
+   3. What the prompt holds (`picture_page.py` writes it; write it yourself only for Higgsfield): ONE per slot, style-locked to the theme already picked for this app. Build it from
       the profile's `Visual style` prompt skeleton (change only the subject) and include all of: the subject · the
       kind (from §2) · "use only these colours:" + the art-swatch hex values, each with its role (primary, shade,
       tint, secondary, ink, white, grey) · the light ("soft even light from the top left") · the outline rule and
@@ -220,7 +234,8 @@ Order of authority: the person's own art and words > this skill > your own defau
    script, never pay for the picture again. Place the art whole (`contain`, `scaledToFit`), never cropped. CHECK: the art itself, not its empty frame, has the size find_pictures gives.
    The account runs 8 jobs at a time; jobs 9 and up in the same call are refused (no charge, but no image). 26 images →
    4 calls of 8, 8, 8, 2. Wait for a call's jobs (`jobs_wait`) before sending the next.
-4. **Drops → the slot.** WHEN a file appears in `.sapientaste/drops/` (or the person says "done") → DO, per file:
+4. **Drops → the slot.** WHEN the picture page ends, a file appears in `.sapientaste/drops/`, or the person says "done" → DO, per file
+   (one from the page is already checked, cut out and trimmed: go to item 4; one they saved there by hand: `picture_page.py take` first):
    1. Match it to its slot by file name (`<slot>.png`). IF the name matches no slot → the slot whose prompt you gave
       last.
    2. Size: source px ≥ shown pt × 3 × 0.95 on both axes (§1d). IF smaller → use it, log T2, and ask once for a larger
@@ -244,10 +259,12 @@ Order of authority: the person's own art and words > this skill > your own defau
       ```
       Photos and product packshots keep their own colours (content-true); only check them in step 7.
    5. Trace to SVG ONLY when it animates (moving parts, a draw-on reveal, a mascot rig) or is one-colour line art:
-      `python "${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts/trace_art.py" in.png out.svg --cutout --colors 8 --name <slot>`
-      → flat true colours, one `<g id>` per colour region (ready to animate), SVGO-clean, and it prints how closely the
-      SVG matches (good: mean < 6, edge < 14). Split moving parts (eyes, arms, coins) into their own groups. Everything
-      else ships as PNG @2x and @3x.
+      `python "${CLAUDE_PLUGIN_ROOT:-$PLUGIN_ROOT}/scripts/trace_art.py" in.png out.svg --name <slot>`
+      → true colours, thin lines and small eyes kept, SVGO-clean, and a verdict in `use`. `svg` → ship the SVG. `png` → the picture has more
+      detail than flat shapes hold (texture, soft shading, hair-thin strands): ship the PNG, never the worse copy.
+      Moving parts are their own files already (`<slot>-body.png`, `<slot>-<part>.png` from `moves`): trace each one, stack them over the
+      whole picture until they line up, set each part's turning point at its joint, and move them. PNG parts move exactly the same way.
+      Everything that stands still ships as PNG @2x and @3x.
    6. Put it in the slot in place of the code art: SwiftUI → `Assets.xcassets/<slot>.imageset` (PNG @2x/@3x, or the
       SVG with `preserves-vector-representation`) · Expo → `assets/` + `require` · web → `public/`. Keep the slot's
       frame, size and position unchanged.

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Sapientaste · trace a generated illustration (ChatGPT, Higgsfield, Magnific …) into a clean, ANIMATABLE SVG.
 
-  python trace_art.py in.png out.svg [--cutout] [--colors 8] [--detail normal|fine|bold] [--name mascot]
+  python trace_art.py in.png out.svg [--cutout] [--colors 12] [--detail normal|fine|bold] [--name mascot]
                       [--tracer auto|vtracer|potrace]
 
 1. --cutout lifts the subject off its background on-device (Apple Vision, ~/.sapientaste/bin/vision_mask).
-2. Snaps the art to N flat colours (generated art has noise and gradients that make messy paths).
+2. Snaps the art to flat colours: as many as it really has, small ones too (a thin line, an eye). --colors N forces a number.
 3. Traces with VTracer in stacked layers, one <g id="<name>-c<k>"> per colour, so each colour region can be animated
    (parts that move separately — eyes, arms, coins — can then be pulled into their own groups).
    VTracer runs in a child process: when it fails or crashes (it segfaults on Python 3.14+), the trace falls back to
@@ -13,7 +13,8 @@
    vtracer, so fix the venv: setup-visuals.sh --commands). --tracer potrace forces potrace.
 4. Cleans with SVGO but KEEPS ids (needed for animation).
 5. Proves it: renders the SVG back at the original size and prints mean / edge error (0–255 levels) and the share of
-   visibly-off pixels. Good: mean < 6, edge < 14, off < 3 %. Worse → raise --colors or --detail fine.
+   visibly-off pixels. "use" is the verdict: svg (mean < 6, edge < 18, off < 5 %), or png when the picture has more
+   detail than flat shapes can hold. Then ship the PNG, never a worse copy.
 Run `sh setup-visuals.sh --check` first; tools live in ~/.sapientaste (override with SAPIENTASTE_PY / _SVGO / _VISION).
 """
 import json, os, re, shutil, subprocess, sys, tempfile
@@ -41,7 +42,7 @@ _pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or n
 if "-h" in args or "--help" in args or len(_pos) < 2:
     print(__doc__); sys.exit(0 if ("-h" in args or "--help" in args) else 2)
 src, out = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or not args[i - 1].startswith("--"))][:2]
-name = opt("--name", "art"); ncol = int(opt("--colors", "8")); detail = opt("--detail", "normal")
+name = opt("--name", "art"); ncol = int(opt("--colors", "0")); detail = opt("--detail", "normal")
 tracer = opt("--tracer", "auto")
 
 img = Image.open(src).convert("RGBA")
@@ -51,35 +52,66 @@ if "--cutout" in args:
     alpha = Image.open(m).convert("L").resize(img.size, Image.LANCZOS)
     img.putalpha(alpha)
 a = np.asarray(img)
-# 2. flat colours: median-cut quantise the opaque pixels, keep alpha crisp (no grey halos)
+# 2. flat colours. A colour earns its place by being different, not by covering much: a thin black line or an orange eye is a
+#    few pixels and carries the drawing (2026-12-31: a cut by area turned black lines blue and orange eyes red).
 rgb = Image.fromarray(a[..., :3])
 if "--smooth" in args:                         # only for noisy photos / grain; it erases thin line art
     rgb = rgb.filter(ImageFilter.MedianFilter(3))
-# palette: median cut, plus the darkest ink kept as its own colour (outlines are few pixels but carry the drawing)
-q = rgb.quantize(colors=ncol, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-pal = np.array(q.getpalette()[:ncol * 3]).reshape(-1, 3)
-lum = np.asarray(rgb.convert("L")).astype(float)
-ink = lum < 70
-if ink.sum() > 30 and pal.astype(float).dot([.299, .587, .114]).min() > 70:
-    dark = np.asarray(rgb)[ink].mean(0).astype(int)
-    pal = np.vstack([pal[:-1], dark])
-    pimg = Image.new("P", (1, 1)); pimg.putpalette(pal.flatten().tolist() + [0] * (768 - pal.size))
-    q = rgb.quantize(palette=pimg, dither=Image.Dither.NONE)
-# true colours: each palette entry becomes the MEDIAN of the original pixels it stands for (no averaged, faded tones)
-idx = np.asarray(q); src_rgb = np.asarray(rgb)
-pal2 = np.array(q.getpalette()[:768]).reshape(-1, 3)
-for k in np.unique(idx):
-    sel = src_rgb[idx == k]
-    if len(sel):
-        pal2[k] = np.median(sel, axis=0)
-q.putpalette(pal2.astype(int).flatten().tolist())
-q = q.convert("RGB")
-alpha = (a[..., 3] > 127).astype(np.uint8) * 255
-flat = np.dstack([np.asarray(q), alpha])
-tmp_png = tempfile.mktemp(suffix=".png"); Image.fromarray(flat, "RGBA").save(tmp_png)
+
+
+def lab(c):
+    """sRGB 0-255 → OKLab, so that distance means what an eye sees."""
+    c = np.asarray(c, float) / 255; c = np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+    m = np.cbrt(c @ np.array([[.4122214708, .2119034982, .0883024619], [.5363325363, .6806995451, .2817188376], [.0514459929, .1073969566, .6299787005]]))
+    return m @ np.array([[.2104542553, 1.9779984951, .0259040371], [.793617785, -2.428592205, .7827717662], [-.0040720468, .4505937099, -.808675766]])
+
+
+def near(px, pal):
+    """The closest palette colour of every pixel, in slices so a big picture does not fill the memory."""
+    out = np.empty(len(px), np.int32); d = np.empty(len(px))
+    for i in range(0, len(px), 200_000):
+        q = ((px[i:i + 200_000, None] - pal[None]) ** 2).sum(2); out[i:i + 200_000] = q.argmin(1); d[i:i + 200_000] = q.min(1)
+    return out, np.sqrt(d)
+
+
+solid = a[..., 3] > 200
+src = np.asarray(rgb).astype(np.int16)
+# sure pixels = inside one colour; the 1-2 px where two colours mix would only add muddy in-between colours
+flatpx = np.ones(solid.shape, bool)
+for ax in (0, 1):
+    step = np.abs(np.diff(src, axis=ax)).max(2) > 14
+    pad = [(0, 0), (0, 0)]; pad[ax] = (1, 0); flatpx &= ~np.pad(step, pad); pad[ax] = (0, 1); flatpx &= ~np.pad(step, pad)
+sure = src[solid & flatpx]
+if len(sure) < 200: sure = src[solid] if solid.any() else src.reshape(-1, 3)
+key = (sure >> 3) @ np.array([1024, 32, 1]); bins, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+mean = np.stack([np.bincount(inv.reshape(-1), sure[:, k]) / cnt for k in range(3)], 1)
+real = cnt >= max(6, len(sure) * .00012); mean, cnt = mean[real], cnt[real]; L = lab(mean)
+pick, gap = [int(cnt.argmax())], np.sqrt(((L - L[cnt.argmax()]) ** 2).sum(1))
+while len(pick) < min(ncol or 24, len(L)):
+    if not ncol and len(pick) >= 6 and (gap * (gap > .055)).max() == 0: break        # auto: stop when nothing clearly different is left
+    k = int((gap * np.minimum(cnt / len(sure), .02) ** .18).argmax()); pick.append(k); gap = np.minimum(gap, np.sqrt(((L - L[k]) ** 2).sum(1)))
+cen = L[pick]
+for _ in range(12):
+    who, _d = near(L, cen); cen = np.stack([np.average(L[who == k], 0, cnt[who == k]) if (who == k).any() else cen[k] for k in range(len(cen))])
+who, _d = near(lab(sure), cen)
+pal = np.array([np.median(sure[who == k], 0) if (who == k).any() else mean[pick[k]] for k in range(len(cen))]).round().astype(int)   # true colours, never averaged tones
+# a small picture is traced on a larger copy: smooth edges, and a 2 px line keeps its width. A margin keeps the outline off the border.
+W, Hh = img.size
+up = max(1, min(4, round(3000 / max(W, Hh)))); PAD = 8
+big = Image.new("RGBA", (W * up + 2 * PAD, Hh * up + 2 * PAD))
+prem = a.astype(float); prem[..., :3] *= prem[..., 3:] / 255                         # colour hidden under clear pixels must not bleed into the edge
+ch = [np.asarray(Image.fromarray(prem[..., k].astype(np.float32)).resize((W * up, Hh * up), Image.BICUBIC)) for k in range(4)]
+al = np.clip(ch[3], 0, 255); full = np.clip(np.dstack(ch[:3]) * 255 / np.maximum(al, 1)[..., None], 0, 255)
+on = al > 127
+idx = np.zeros(on.shape, np.uint8); idx[on] = near(lab(full[on]), lab(pal))[0]
+q = Image.fromarray(idx)
+if up > 1: q = q.filter(ImageFilter.ModeFilter(3))                                  # the mixed rim pixels join a neighbour
+flat = np.dstack([pal[np.asarray(q)].astype(np.uint8), on.astype(np.uint8) * 255])
+big.paste(Image.fromarray(flat, "RGBA"), (PAD, PAD))
+tmp_png = tempfile.mktemp(suffix=".png"); big.save(tmp_png)
 
 spk, corner, length = {"fine": (2, 45, 3.0), "normal": (4, 60, 4.0), "bold": (8, 75, 6.0)}[detail]
-W, Hh = img.size
+if up > 1: spk = spk * up * up // 2
 used, note = None, None
 
 
@@ -88,7 +120,7 @@ def run_vtracer():
     raw = tempfile.mktemp(suffix=".svg")
     code = ("import sys, vtracer; vtracer.convert_image_to_svg_py(sys.argv[1], sys.argv[2], colormode='color', "
             "hierarchical='stacked', mode='spline', filter_speckle=%d, color_precision=8, layer_difference=16, "
-            "corner_threshold=%d, length_threshold=%s, splice_threshold=45, path_precision=2)" % (spk, corner, length))
+            "corner_threshold=%d, length_threshold=%s, splice_threshold=45, path_precision=0)" % (spk, corner, length))
     try:
         r = subprocess.run([sys.executable, "-c", code, tmp_png, raw], capture_output=True, text=True, timeout=300)
     except subprocess.TimeoutExpired:
@@ -157,7 +189,7 @@ paths = [p for _, ps, _ in groups for p in ps]
 body = "\n".join(f'  <g id="{name}-c{k + 1}" data-color="{c}"' + (f' transform="{t}" fill="{c}"' if t else "") + '>\n    '
                  + "\n    ".join(ps) + "\n  </g>" for k, (c, ps, t) in enumerate(groups))
 order = groups
-clean = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {Hh}" width="{W}" height="{Hh}">\n'
+clean = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{PAD} {PAD} {W * up} {Hh * up}" width="{W}" height="{Hh}">\n'
          f'<g id="{name}">\n{body}\n</g>\n</svg>\n')
 open(out, "w").write(clean)
 
@@ -183,7 +215,9 @@ def on_white(x): return x[..., :3] * (x[..., 3:] / 255) + 255 * (1 - x[..., 3:] 
 d = np.abs(on_white(r) - on_white(o)).mean(2)
 opaque = a[..., 3] > 127
 edges = np.asarray(Image.fromarray(opaque.astype(np.uint8) * 255).filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(5))) > 0
-print(json.dumps({"svg": out, "tracer": used, **({"note": note} if note else {}), "groups": len(order), "paths": len(paths), "kb": round(os.path.getsize(out) / 1024, 1),
+err = [round(float(v), 2) for v in (d[opaque].mean(), d[edges & opaque].mean(), (d[opaque] > 24).mean() * 100)] if opaque.any() else [0, 0, 0]
+use = "svg" if err[0] < 6 and (err[1] < 18 or "--cutout" in args) and err[2] < 5 else "png: it has texture, soft shading or hair-thin strands that flat shapes lose. Keep the PNG; moving parts move as their own PNG pieces"
+print(json.dumps({"use": use, "svg": out, "tracer": used, **({"note": note} if note else {}), "groups": len(order), "paths": len(paths), "kb": round(os.path.getsize(out) / 1024, 1),
                   "mean_error": round(float(d[opaque].mean()), 2) if opaque.any() else None,
                   "edge_error": round(float(d[edges & opaque].mean()), 2) if (edges & opaque).any() else None,
                   "off_pct": round(float((d[opaque] > 24).mean() * 100), 2) if opaque.any() else None,
