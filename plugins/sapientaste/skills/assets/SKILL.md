@@ -83,13 +83,24 @@ screen needs a picture that must be made AND the person picked ChatGPT (or paste
    click copies the prompt and opens ChatGPT, they paste the picture back (or drop it, or save it: a new ChatGPT picture in Downloads is
    found by itself). Say in one line: "A page is open with <n> prompts. Click, let ChatGPT draw, paste the picture back." Go on building the
    screen; the script ends when all are in. A page cannot open (cloud machine) → `page … --static`, or each prompt in its own code block with https://chatgpt.com.
+   **ChatGPT opens on the right by itself (T1).** WHEN you give the person a picture prompt AND you have a browser panel beside the chat (Claude
+   desktop app: `mcp__Claude_Browser__*`) → DO, in the SAME turn, without asking:
+   a. Run `python3 $S/picture_page.py page .sapientaste/pictures.json --beside` in the background and read its first lines.
+   b. Open `https://chatgpt.com/` in the panel (`preview_start` with `url`) and show it (`show_pane` "preview"). A tab already on chatgpt.com →
+      `tabs_select` it, never reload it: their chat is in it. Then open the printed PAGE address in a second tab; ChatGPT stays in front.
+   c. Reply with each prompt in its own code block, in the printed order (more than 4 → the first 4, the rest are in the second tab), and this line:
+      "ChatGPT is open on the right. Copy a prompt, paste it there, send it, then save the picture to Downloads. I find it and put it in
+      your app. (Or copy the picture and paste it in the second tab.)"
+   d. After each building step read the script's output: `IN` → place it; `NOT USED` → give the person the sentence it prints.
+   Opening it is ALL you do there: 0 reads, screenshots, clicks, typing, scripts or downloads in that tab; signing in is theirs. While it is
+   open, pass your own `tabId` on every other browser call. No panel (terminal), or the site is refused → the page without `--beside`.
 4. Every picture that comes in is checked, cut out and named by the script; a bad one (too small, a painted grey-square background, a
    colour behind it) is refused with the sentence that fixes it. A picture with `moves` arrives a second time as separate parts: one file per part.
 5. Then place, trace and animate it yourself (§3 item 4, `sapientaste:animate`): that part needs nothing from the person.
-**Never work inside the person's ChatGPT (T1):** no browser tool on chatgpt.com (no typing, no sending, no downloading), no `codex exec` from another
+**Never work inside the person's ChatGPT (T1):** the one thing a browser tool may do on chatgpt.com is open it (no reading, typing, sending or downloading), no `codex exec` from another
 agent to make pictures, no reading of their login. OpenAI's terms do not allow output to be taken out automatically, and it is their account
 that gets closed. The person clicks, sends and copies; you do all the rest. An official connection they switched on (a connected image MCP, their own API key) is fine.
-CHECK: 0 slots without a prompt in `pictures.json`; 0 AI clicks on chatgpt.com; `picture_page.py status` says all in, or the missing ones are named in the last line.
+CHECK: 0 slots without a prompt in `pictures.json`; 0 AI clicks or reads on chatgpt.com; a browser panel exists → ChatGPT was open in it in the same turn as the first prompt; `picture_page.py status` says all in, or the missing ones are named in the last line.
 
 ## 0b. Detailed code art: the open-source detail kit — offered only when needed
 WHEN `Pictures by: code` AND an illustration needs detail beyond flat shapes (cel shadows, highlights, rim

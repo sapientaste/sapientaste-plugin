@@ -6,6 +6,8 @@
   python3 picture_page.py page    .sapientaste/pictures.json [--minutes 45]  no image tool of your own: opens a page on the person's computer.
       One click copies a prompt and opens ChatGPT; they paste the picture back on the page. Run it in the BACKGROUND and go on building.
       It ends by itself when every picture is in. It never touches ChatGPT, and never the clipboard: the person clicks and pastes.
+      --beside: you have a browser panel beside the chat (Claude desktop app). Opens nothing itself: YOU open https://chatgpt.com/ there and
+      this page in a second tab. It prints the prompts for your reply, and finds each picture the person saves, in the order of the prompts.
   python3 picture_page.py take    .sapientaste/pictures.json <slot> <file>   a picture you already have: cleaned and put in place
   python3 picture_page.py status  .sapientaste/pictures.json                 what is in, what is missing
 
@@ -225,10 +227,10 @@ async function copy(t,b){let ok=true;try{await navigator.clipboard.writeText(t)}
 const api=(p,o={})=>fetch(p,{...o,headers:{'X-Key':K,...(o.headers||{})}}).then(r=>r.json());
 D.jobs.forEach((j,i)=>{const c=$('section','job'),hd=$('div','head'),tx=$('div'),b=$('div','body'),r=$('div','row');
  tx.append($('h2','',j.title),$('p','where',j.where));const got=$('div','got'),im=$('img');im.alt='';const re=$('button','','Change');re.onclick=()=>{c.classList.remove('in');c.dataset.redo=1;pick(j.id);say(j.id,'')};got.append(im,...(D.live?[re]:[]));hd.append($('div','num',i+1),tx,got);
- const first=i===0,go=$('button','main',first?'Copy prompt and open ChatGPT':'Copy prompt');
- go.onclick=()=>{copy(j.prompt,go);pick(j.id);if(D.live)api('/started/'+j.id,{method:'POST'});if(first)window.open('https://chatgpt.com/','_blank','noopener')};r.append(go);
+ const first=i===0,go=$('button','main',first&&!D.beside?'Copy prompt and open ChatGPT':'Copy prompt');
+ go.onclick=()=>{copy(j.prompt,go);pick(j.id);if(D.live)api('/started/'+j.id,{method:'POST'});if(first&&!D.beside)window.open('https://chatgpt.com/','_blank','noopener')};r.append(go);
  if(first){const g=$('button','','Use Gemini');g.onclick=()=>{copy(j.prompt,g);pick(j.id);if(D.live)api('/started/'+j.id,{method:'POST'});window.open('https://gemini.google.com/app','_blank','noopener')};r.append(g)}
- b.append(r,$('p','tip',first?'Paste the prompt there and send it.':'Paste it into the same chat, so all pictures match.'));
+ b.append(r,$('p','tip',first?(D.beside?'Paste it into the ChatGPT tab and send it.':'Paste the prompt there and send it.'):'Paste it into the same chat, so all pictures match.'));
  if(D.live){const s=$('div','spot');s.tabIndex=0;s.setAttribute('role','button');const w=$('div');w.append($('b','','Paste the picture here'),$('span','','Or drop the file. If you save it, I find it in Downloads.'));s.append(w);const f=$('input');f.type='file';f.accept='image/*';f.hidden=true;f.onchange=()=>f.files[0]&&send(j.id,f.files[0]);
   s.onclick=()=>{pick(j.id);f.click()};s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f.click()}};
   s.ondragover=e=>{e.preventDefault();s.classList.add('over')};s.ondragleave=()=>s.classList.remove('over');s.ondrop=e=>{e.preventDefault();s.classList.remove('over');const x=e.dataTransfer.files[0];x?send(j.id,x):say(j.id,'Drop the picture file, not a link. Save it first, then drop it.',1)};b.append(s,f)}
@@ -246,8 +248,8 @@ if(D.live)setInterval(async()=>{try{const s=await api('/state');for(const k in s
 </script></html>"""
 
 
-def html(folder, js, live, key=""):
-    data = dict(live=live, key=key, drops=os.path.relpath(os.path.join(folder, "drops")), done={j["id"]: stamp(folder, j) for j in js},
+def html(folder, js, live, key="", beside=False):
+    data = dict(live=live, beside=beside, key=key, drops=os.path.relpath(os.path.join(folder, "drops")), done={j["id"]: stamp(folder, j) for j in js},
                 jobs=[{k: j[k] for k in ("id", "title", "where", "prompt")} for j in js])
     return PAGE.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
 
@@ -257,17 +259,21 @@ def stamp(folder, job):
     return int(os.path.getmtime(f) * 1000) if os.path.exists(f) else 0
 
 
-def serve(folder, js, minutes, show):
+def serve(folder, js, minutes, show, beside=False):
     import secrets, tempfile, webbrowser
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     key, by, lock = secrets.token_urlsafe(18), {j["id"]: j for j in js}, threading.Lock()
     st = dict(slot=None, since=0.0, last=time.time(), note=None, tried=set())
     down = os.environ.get("SAPIENTASTE_DOWNLOADS") or os.path.expanduser("~/Downloads")
 
+    def arm():                                                    # beside the chat: wait for the next picture that is still missing
+        nxt = next((j["id"] for j in js if not done(folder, j)), None); st.update(slot=nxt, since=time.time() if nxt else 0.0)
+
     def put(job, src):
         with lock:
             files = take(folder, job, src); st.update(note=None, last=time.time())
             if st["slot"] == job["id"]: st["slot"] = None
+            if beside: arm()
         print("IN  " + job["id"] + "  " + "  ".join(os.path.relpath(f) for f in files), flush=True)
 
     class H(BaseHTTPRequestHandler):
@@ -282,7 +288,7 @@ def serve(folder, js, minutes, show):
         def do_GET(self):
             path, _, q = self.path.partition("?"); k = dict(x.split("=", 1) for x in q.split("&") if "=" in x).get("k") or self.headers.get("X-Key")
             if not self.ours(k): return self.out({"ok": False}, code=403)
-            if path == "/": return self.out(html(folder, js, True, key), "text/html; charset=utf-8")
+            if path == "/": return self.out(html(folder, js, True, key, beside), "text/html; charset=utf-8")
             if path == "/state": return self.out(dict(done={j["id"]: stamp(folder, j) for j in js}, note=st["note"]))
             j = by.get(path[5:]) if path.startswith("/see/") else None
             if j and done(folder, j): return self.out(open(os.path.join(folder, "drops", j["id"] + ".png"), "rb").read(), "image/png")
@@ -299,7 +305,7 @@ def serve(folder, js, minutes, show):
             finally: os.unlink(t.name)
 
     def look():
-        """The person saved the picture: only a new ChatGPT or Gemini picture in Downloads, only after their click, nothing else is opened."""
+        """The person saved the picture: only a new ChatGPT or Gemini picture in Downloads, only after their click (or, beside the chat, after the page started), nothing else is opened."""
         slot = st["slot"]
         if not slot: return
         try: names = [e for e in os.scandir(down) if re.match(r"(ChatGPT Image|Gemini_Generated_Image).*\.(png|webp|jpe?g)$", e.name, re.I) and e.stat().st_mtime > st["since"] and e.path not in st["tried"]]
@@ -308,13 +314,20 @@ def serve(folder, js, minutes, show):
             if time.time() - e.stat().st_mtime < 0.7: continue    # still being written
             st["tried"].add(e.path)
             try: put(by[slot], e.path)
-            except Refused as r: st["note"] = dict(id=slot, why=str(r), fix=r.fix)
+            except Refused as r:
+                st["note"] = dict(id=slot, why=str(r), fix=r.fix)
+                print(f"NOT USED  {slot}  {r}" + (f"\nTell the person to paste this in the same chat: {r.fix}" if r.fix else ""), flush=True)
             return
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H); srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_port}/?k={key}"
-    print(f"PAGE  {url}\nTell the person: \"A page is open with {len(js)} prompt{'s' if len(js) != 1 else ''}. Click, let ChatGPT draw, paste the picture back.\" Go on building meanwhile.", flush=True)
+    if beside:
+        arm(); left = [j for j in js if not done(folder, j)]
+        print(f"PAGE  {url}\n1. Open https://chatgpt.com/ in the browser panel beside the chat (a tab already on it: bring it forward, never reload it). 2. Open PAGE in a second tab, ChatGPT stays in front."
+              f"\n3. Reply with these prompts, each in its own code block, in this order, and never read, click or type in the ChatGPT tab.\n", flush=True)
+        for j in left: print(f"=== {j['title']}\n{j['prompt']}\n", flush=True)
+    else: print(f"PAGE  {url}\nTell the person: \"A page is open with {len(js)} prompt{'s' if len(js) != 1 else ''}. Click, let ChatGPT draw, paste the picture back.\" Go on building meanwhile.", flush=True)
     if show: webbrowser.open(url)
     try:
         while not all(done(folder, j) for j in js) and time.time() - st["last"] < minutes * 60: look(); time.sleep(1)
@@ -349,7 +362,7 @@ def main():
         return 0
     if "--static" in a:                                           # no local page possible (a cloud machine, a locked sandbox)
         f = os.path.join(folder, "pictures.html"); open(f, "w", encoding="utf-8").write(html(folder, js, False)); print(f"PAGE  {f}"); return 0
-    serve(folder, js, float(a[a.index("--minutes") + 1]) if "--minutes" in a else 45, "--no-open" not in a)
+    serve(folder, js, float(a[a.index("--minutes") + 1]) if "--minutes" in a else 45, not {"--no-open", "--beside"} & set(a), "--beside" in a)
     return status(folder, js)
 
 
