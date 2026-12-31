@@ -92,7 +92,8 @@ def write(d, p, first):
     lines += [{"clear": "Background: a real transparent PNG. Not white, not grey squares. No ground, no shadow on the floor, no frame.",
                "white": "Background: plain pure white #FFFFFF. No shadow, no ground, no reflection.",
                "scene": "Background: the scene itself."}[bg],
-              "Leave out: words, letters, numbers, logos, watermarks, a phone around it, extra objects.",
+              "Draw only what the first line names. Nothing floats around it: no hearts, stars, sparkles, sweat drops, motion lines or little marks.",
+              "Leave out: words, letters, numbers, logos, watermarks, a phone around it.",
               f"Shape: {SHAPES[p.get('shape', 'square')]}, the largest size you can."]
     return "\n".join(lines)
 
