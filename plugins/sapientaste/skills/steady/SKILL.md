@@ -13,6 +13,9 @@ After a tap, only the tapped element and what the tap is about may change. Every
 (measured by `shift_check.py`). An intended move is animated, never a jump.
 INSIDE the tapped element too: while it is held, **0 icons move ≥ 0.34 pt** (one pixel; measured by `press_check.py`, because
 `shift_check.py` skips the tapped element). The most common icon shift is a button that shrinks while pressed.
+What ARRIVES must stay too: once a word, icon or picture first stands within 0.3 pt of its place, it is never found
+further away again (measured by `rest_check.py`; `shift_check.py` only looks at what stands around the tap and only from
+1 pt). The most common cause is a spring with a small bounce (damping 0.8–0.95, `.snappy`) on something that is read.
 
 ## Procedure
 
@@ -27,6 +30,8 @@ Read point coordinates from a screenshot (`sh $S/sim-shot.sh`; pixels ÷ 3 on a 
 1. `python3 $S/tap_record.py --bundle <id> --x <x> --y <y> --name <screen>-<control>` (add `--args` to open the screen).
 2. `python3 $S/shift_check.py --video <screen>-<control>.mp4 --tap <x> <y>`.
    Region the tap is MEANT to change (the field that opens, the list that filters) → `--allow x0 y0 x1 y1` and write why.
+2b. `python3 $S/rest_check.py --video <screen>-<control>.mp4 --from <tap s> --to <rest s>` → `RESULT: PASS`. `SHIFT past` →
+   damping 1 on what carries the words, icon or picture; `SHIFT snap` → let the spring run out, whole-pixel sizes.
 3. First load: record a cold launch (`tap_record.py` on a harmless spot, `--settle 0 --after 4`) and run
    `shift_check.py --video` on it: anything that moves after it first appeared is an arrival shift.
 4. IF the scripts cannot run here (no simulator, no numpy) → do not ask for installs before the first design is

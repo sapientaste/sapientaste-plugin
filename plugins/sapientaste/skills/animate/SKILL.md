@@ -20,6 +20,13 @@ IF the person asked to make or improve an app or screen and `.sapientaste/brief.
    seeded with the finger's speed, commit on 0.5 of travel or a > 450 pt/s flick, grab mid-glide with no jump), then run
    its 3-touch feel test in the Simulator: half-drag release glides back (≤ 12 pt per frame), short flick commits, re-grab
    doesn't jump. Never position a draggable from @GestureState.
+2. Nothing shifts after it stops. Whatever carries words, an icon or a picture to a new place (a label, a card, a row,
+   a sheet, the rows an opening card pushes) gets a spring with NO bounce: `.spring(duration: 0.3–0.4, bounce: 0)` or
+   `.smooth` (at most bounce 0.08). Never `.snappy`, `.bouncy`, `.spring()` without numbers or a dampingFraction of
+   0.8–0.95 there: damping 0.86 on a 118 pt way goes 0.59 pt past its place and creeps back for 250 ms, which the eye
+   reads as a shift, not as a bounce. A spring from `find_motion` keeps its response and gets damping 1. A bounce is
+   only for a thing that grows about its own middle (a check, a badge, a dot). Then record the interaction and run
+   `python3 $S/rest_check.py --video <clip>.mp4 --from <tap s> --to <rest s>` → `RESULT: PASS`.
 
 ## Procedure
 
@@ -155,6 +162,10 @@ Never put a haptic inside a shared button style (it fires on every tap and doubl
    → `RESULT: PASS`. No simulator → `press_check.py --code <source folder>` and say "read from the code, not measured".
    Layout holds still: run `python3 $S/shift_check.py --video <clip>.mp4 --tap <x> <y>` on each recording; 0 elements
    outside the interaction may move (`sapientaste:steady`). Too much moving overall → `sapientaste:calm`.
+5. What arrives stays: `python3 $S/rest_check.py --video <clip>.mp4 --from <tap s> --to <rest s>` on each recording →
+   `RESULT: PASS`. `SHIFT past` = a small bounce on something that is read: set damping to 1. `SHIFT snap` = a spring cut
+   short or a size that is not whole pixels. No recording → read every spring in the code against Gate 2 and say
+   "read from the code, not measured".
 
 
 
@@ -170,6 +181,7 @@ CHECK: never on frequent or destructive actions; Reduce Motion path kept.
 2. T1 · Does every interaction work with Reduce Motion on (cross-fade, no travel)?
 3. T1 · Is there 0 entrance from scale 0 and 0 linear / ease-in UI animation?
 4. T1 · Was every interaction tapped for real and its frames stepped (no jump at the end, nothing clipped)?
+4b. T1 · Did `rest_check.py` print `RESULT: PASS` on every recording (0 words, icons or pictures leave their place after arriving), and is there 0 bounce on anything that carries them?
 5. T2 · Is the haptic map written in the profile, with one haptic per outcome and none on plain navigation?
 6. T2 · Is there at most one hero motion per screen?
 7. T2 · Do the number of moving parts and the bounce match the Motion dial row?

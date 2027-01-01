@@ -1,6 +1,6 @@
 {
   "name": "sapientaste",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Your AI-built app looks like every other AI-built app. Sapientaste fixes that: it plans each screen, picks the colours, adds native motion and checks everything before you see it. Start with /design for a new screen or /deslop to fix one you have.",
   "author": {
     "name": "Sapientaste",
