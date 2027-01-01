@@ -32,8 +32,12 @@ for f in $files; do
   add() { n=$(grep -n -E "$1" "$f" 2>/dev/null | cut -d: -f1 | head -6 | tr '\n' ',' | sed 's/,$//'); [ -n "$n" ] && hits="$hits\\n  - $2 (lines $n)"; }
   # an empty action = a button that does nothing. An alert's Cancel / OK closes by itself; previews are never tapped.
   dead() { n=$(sed '/^#Preview/,$d' "$f" 2>/dev/null | grep -n -E "$1" | grep -v -E 'role: *\.cancel|"(OK|Cancel)"|^[0-9]+: *//' | cut -d: -f1 | head -6 | tr '\n' ',' | sed 's/,$//'); [ -n "$n" ] && hits="$hits\\n  - T1 dead button: its action is empty. Wire it, or ask the person what it should do (lines $n)"; }
+  # an icon slides: a button that shrinks (or swells) while pressed pulls every sign that is not in its exact middle (2027-01-01)
+  slide() { n=$(awk -v bad="$1" '{ l = tolower($0) } l ~ /lone sign|signs? (on it |in it |inside )?stay|size[.]width/ { ok = NR } $0 ~ bad && $0 !~ /^ *(\/\/|[*])/ && !(ok && NR - ok < 9) { s = s (s ? "," : "") NR } END { print s }' "$f" 2>/dev/null); [ -n "$n" ] && hits="$hits\\n  - T1 icon slides on press: $2 (lines $n). A lone sign in the middle of a round button may scale: say so in a comment (lone sign). Then run press_check.py on the running app"; }
   case "$f" in
     *.swift)
+      slide 'scaleEffect[(](.*[^a-zA-Z])?(down|isDown|.*[pP]ressed)[^a-zA-Z].*[?]' 'keep the size, use .opacity(configuration.isPressed ? 0.75 : 1)'
+      slide '[.]interactive[(][^f]*[)], *in: *([.]capsule|[.]rect|Capsule|Rounded|shape)|[.]interactive[(][)][)] *$' 'interactive glass swells and carries its icons: plain .glassEffect for anything with more than one sign'
       add '\.(foregroundStyle|foregroundColor)\(\.(secondary|tertiary|quaternary)\)|\.(foregroundStyle|foregroundColor)\(Color\.(secondary|gray)\)' 'T1 grey text: iOS .secondary/.tertiary fail contrast; use the ink tokens'
       add '\.font\(\.system\(size: *[0-9]' 'T1 fixed font size: breaks Dynamic Type; use text styles or a scaled token'
       [ $tok = 0 ] && add 'Color\(red:|Color\(hex|UIColor\(red:|#colorLiteral|Color\(\.sRGB' 'off-token colour: move it into the theme tokens'
@@ -49,6 +53,7 @@ for f in $files; do
       [ $tok = 0 ] && add "['\"]#[0-9a-fA-F]{3,8}['\"]" 'off-token colour: move it into the theme tokens'
       add 'allowFontScaling=\{false\}|maxFontSizeMultiplier=\{1(\.0)?\}' 'T1 text scaling turned off: breaks large text'
       dead 'on(Long)?Press=\{(\(\) *=> *(\{ *\}|undefined|null)|undefined|null)\}'
+      slide 'scale: *[(]?[a-z.]*[pP]ressed.*[?]|[pP]ressed *&& *.*transform.*scale|onPressIn.*scale' 'keep the size, use opacity 0.75 while pressed'
       add 'Easing\.linear' 'linear UI motion: use a spring (sapientaste:animate)'
       add 'scale: *0[,} ]|toValue: *0\b.*scale' 'entrance from scale 0: start at 0.9+ with opacity'
       ;;

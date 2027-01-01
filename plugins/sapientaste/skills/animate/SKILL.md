@@ -82,7 +82,9 @@ One row per event. Outcomes only.
 Never put a haptic inside a shared button style (it fires on every tap and doubles up). One haptic per event.
 
 ### Step 6 — Build with these rules.
-1. Press feedback on every tappable thing: scale 0.97 while pressed.
+1. Press feedback on every tappable thing, and NO ICON MOVES (T1). A lone sign in the middle of a round button < 65 pt scales
+   0.97. Everything else (row, card, tab, chip, pill, wide button, an icon beside words) keeps its size and pales to 75 %: a
+   shrink pulls its icons inwards and lets them slide back. Paste `PressLook` from `get_craft steady-layout`, one style for all.
 2. While a finger is down, the element follows it 1:1. On release, a spring seeded with the finger's velocity finishes
    the move. Commit on distance OR velocity.
 3. Every animation can be interrupted by a new touch.
@@ -149,7 +151,9 @@ Never put a haptic inside a shared button style (it fires on every tap and doubl
 1. Tap each interaction for real. Record it, or step through its frames.
 2. Tap every toggle 5–6 times fast.
 3. Haptics: check on a real phone (the simulator has none). IF no phone is available → report "haptics not verified".
-4. Layout holds still: run `python3 $S/shift_check.py --video <clip>.mp4 --tap <x> <y>` on each recording; 0 elements
+4. No icon slides inside a held button: `python3 $S/press_check.py --bundle <id>` on every screen with something to tap
+   → `RESULT: PASS`. No simulator → `press_check.py --code <source folder>` and say "read from the code, not measured".
+   Layout holds still: run `python3 $S/shift_check.py --video <clip>.mp4 --tap <x> <y>` on each recording; 0 elements
    outside the interaction may move (`sapientaste:steady`). Too much moving overall → `sapientaste:calm`.
 
 
@@ -162,7 +166,7 @@ it?"), or use it automatically only where the card says (e.g. a reward moment at
 CHECK: never on frequent or destructive actions; Reduce Motion path kept.
 
 ## Checks before reporting (all must be yes)
-1. T1 · Does every tappable thing give press feedback (scale 0.97)?
+1. T1 · Does every tappable thing give press feedback, and did `press_check.py` print `RESULT: PASS` (0 icons move inside a held button)?
 2. T1 · Does every interaction work with Reduce Motion on (cross-fade, no travel)?
 3. T1 · Is there 0 entrance from scale 0 and 0 linear / ease-in UI animation?
 4. T1 · Was every interaction tapped for real and its frames stepped (no jump at the end, nothing clipped)?
